@@ -7,6 +7,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from . import config
+from .incidents import IncidentStore
+from .live import LiveHub
+from .routes import build_router
 from .telemetry import TelemetryClient
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
@@ -24,6 +27,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Incident service", lifespan=lifespan)
+app.include_router(build_router(IncidentStore(), LiveHub(), telemetry))
 
 
 @app.get("/health")
