@@ -6,3 +6,4 @@ COCKPIT_URL = os.getenv("COCKPIT_URL", "http://localhost:4010").rstrip("/")
 ORG_ID = os.getenv("ORG_ID", "flytbase")
 EXPECTED_DRONES = int(os.getenv("EXPECTED_DRONES", "4"))
 HEADLESS = os.getenv("HEADLESS", "true").lower() != "false"
+INCIDENT_URL = os.getenv("INCIDENT_URL", "http://localhost:4020").rstrip("/")

@@ -21,5 +21,11 @@ We do not have the Product Requirements document. Where the assignment PDF does 
 | A13 | §7.5, §8 (record) | Everything is in memory: a restart erases all incidents. No times or history are stored. | `IncidentStore` in `incidents.py` |
 | A14 | §7.1 | Names, titles and session ids must be 1 to 200 characters after trimming spaces. | `Text` in `routes.py` |
 | A15 | §8 (network) | A client 100 snapshots behind is disconnected. When it reconnects it gets the current snapshot. | `MAX_PENDING` in `live.py` |
+| A16 | §7.1; "Inject bugs and catch them" (join exactly once) | One browser tab is one participant. The session id is in `sessionStorage`, so a reload keeps the same participant. A duplicated tab gets a new id. This check uses browser locks, so it works only on localhost or https. | `frontend/src/incident/session.ts` |
+| A17 | §7.1 | Opening an incident only shows it. The person types a name and presses Join, including the person who started it. Closing the page or going back to the list does not leave. | `IncidentLive.tsx` in `frontend/src/incident/` |
+| A18 | §7.1, §8 (access) | Anyone viewing an active incident can press End, even without joining. There is no "are you sure" step. | `IncidentLive.tsx` |
+| A19 | §7.2, §8 (network) | A dropped socket is tried again after 1, 2, 4, 8, then every 10 seconds. The last data stays on screen with "Connection lost". If the network stops without closing the socket, the page may not notice. | `useIncidentLive.ts` |
+| A20 | §7.1 | The incident list is reloaded every 5 seconds, not pushed live. | `IncidentList.tsx` |
+| A21 | §8 (access) | Only `http://localhost:4010` may call the HTTP API from a browser, unless `INCIDENT_CORS_ORIGINS` says otherwise. CORS does not limit WebSockets. The page uses `http://localhost:4020` unless `VITE_INCIDENT_URL` is set at build time. | `config.py` in `incident-service/app/`; `api.ts` in `frontend/src/incident/` |
 
-Deliberately not built yet: freshness thresholds, roles and permissions, history fields.
+Deliberately not built yet: chat, markers, freshness thresholds, roles and permissions, history fields.

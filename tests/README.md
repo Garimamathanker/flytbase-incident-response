@@ -19,6 +19,7 @@ On Mac/Linux use `.venv/bin/python`. Each run writes `reports/<time>-<pid>/repor
 | `harness/settings.py` | URLs and other settings, changed with environment variables |
 | `conftest.py` | Fixtures: `control`, `telemetry`, `browser`, `page` |
 | `sanity/` | Checks that the starter Cockpit opens |
+| `incident/test_*.py` | Browser tests for the `/incident` page (the incident service must be running) |
 
 - `control` undoes its own changes after each test. If it flew a drone, it resets the simulator, which docks **every** drone.
 - Removing one of the 4 boot drones cannot be undone without restarting the simulator.
