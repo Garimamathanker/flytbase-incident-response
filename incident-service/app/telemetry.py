@@ -20,6 +20,8 @@ class TelemetryClient:
         self.connected = False
         self.connect_count = 0
         self.message_count = 0
+        # Goes up whenever `devices` or `latest` changes.
+        self.revision = 0
         self.last_message_at: str | None = None
         self.devices: Any = []
         # latest[device_id][attribute] = {"received_at": ..., "payload": <as received>}
@@ -85,6 +87,8 @@ class TelemetryClient:
     async def _sync_devices(self, sio: socketio.AsyncClient, devices: Any) -> None:
         if not isinstance(devices, list):
             return
+        if devices != self.devices:
+            self.revision += 1
         self.devices = devices
         wanted: set[str] = set()
         ids: set[str] = set()
@@ -102,6 +106,7 @@ class TelemetryClient:
         self.subscribed = wanted
         for gone in set(self.latest) - ids:
             del self.latest[gone]
+            self.revision += 1
         log.info("%d devices, %d telemetry topics subscribed", len(ids), len(wanted))
 
     def _store(self, topic: str, payload: Any, received_at: str) -> None:
@@ -111,4 +116,5 @@ class TelemetryClient:
         _, device_id, _, attribute = topic.split("/")
         self.latest.setdefault(device_id, {})[attribute] = {"received_at": received_at, "payload": payload}
         self.message_count += 1
+        self.revision += 1
         self.last_message_at = received_at

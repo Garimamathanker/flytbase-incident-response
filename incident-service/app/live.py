@@ -20,6 +20,9 @@ class LiveHub:
     def __init__(self) -> None:
         self._clients: dict[str, set[_Client]] = {}
 
+    def has_clients(self, incident_id: str) -> bool:
+        return incident_id in self._clients
+
     def broadcast(self, incident_id: str, text: str) -> None:
         """Only queues, never waits: one slow client cannot delay the others or reorder messages."""
         for client in list(self._clients.get(incident_id, ())):

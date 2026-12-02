@@ -5,9 +5,9 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Response, WebSocket
 from pydantic import BaseModel, StringConstraints
 
-from .incidents import Incident, IncidentEnded, IncidentNotFound, IncidentStore
+from .broadcast import Broadcaster
+from .incidents import IncidentEnded, IncidentNotFound, IncidentStore
 from .live import LiveHub
-from .telemetry import TelemetryClient
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
@@ -26,26 +26,10 @@ class LeaveBody(BaseModel):
     session_id: Text
 
 
-def build_router(store: IncidentStore, hub: LiveHub, telemetry: TelemetryClient) -> APIRouter:
+def build_router(store: IncidentStore, hub: LiveHub, broadcaster: Broadcaster) -> APIRouter:
     router = APIRouter()
 
-    def drones() -> dict[str, Any]:
-        # The device list is only used to leave docks out. Each drone's telemetry is passed on untouched.
-        docks = {d.get("id") for d in telemetry.devices if isinstance(d, dict) and d.get("type") == "dock"}
-        return {device_id: attrs for device_id, attrs in telemetry.latest.items() if device_id not in docks}
-
-    def snapshot(incident: Incident) -> dict[str, Any]:
-        return {
-            "incident": incident.public(),
-            "participants": [p.public() for p in incident.participants.values()],
-            "drones": drones(),
-        }
-
-    def broadcast(incident: Incident) -> dict[str, Any]:
-        """Send one snapshot to everyone and return it."""
-        snap = snapshot(incident)
-        hub.broadcast(incident.id, json.dumps(snap))
-        return snap
+    snapshot, broadcast = broadcaster.snapshot, broadcaster.send
 
     @router.post("/incidents", status_code=201)
     async def start(body: StartBody) -> dict:

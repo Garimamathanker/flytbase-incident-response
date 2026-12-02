@@ -14,10 +14,10 @@ We do not have the Product Requirements document. Where the assignment PDF does 
 | A6 | §7.1 | An ended incident cannot be reopened. Join and leave return 409, even for someone already in it, so the list stays as it was at the end. Ending twice is harmless. | `_get_active` and `end` in `incidents.py` |
 | A7 | §7.1, §7.2 | Ended incidents can still be opened. Open sockets stay open and new ones are allowed. | `live` in `routes.py` |
 | A8 | §7.2 | Opening a socket is not joining, and losing it is not leaving. Someone who closes the tab stays listed until they call leave. | `LiveHub.serve` in `incident-service/app/live.py` |
-| A9 | §7.2 | Every join, leave or end sends the full snapshot, not just the difference. A repeat that changes nothing sends nothing. | `broadcast` in `routes.py` |
-| A10 | §7.2, §7.3, "Building it" (live drone telemetry) | A telemetry change alone does not send a snapshot yet, so drone data on the socket is only as new as the last join, leave or end. | `broadcast` in `routes.py`, called from `telemetry.py` |
-| A11 | §7.2, FR-3.1, FR-3.3, §9 | `drones` holds every stored telemetry key for each drone, unchanged. Docks are left out. A drone appears after its first message. | `drones` in `routes.py` |
-| A12 | §7.2, §7.3 | All incidents show all drones. Drones are not assigned to incidents. | `drones` in `routes.py` |
+| A9 | §7.2 | Every join, leave or end sends the full snapshot, not just the difference. A repeated join, leave or end that changes nothing sends nothing. | `send` in `broadcast.py` |
+| A10 | §7.2, §7.3, "Building it" (live drone telemetry) | Telemetry changes also send the full snapshot, at most once per second per incident, and only if a new message came in (even one with the same values, because its `received_at` is new). Joins, leaves and ends are still sent at once, outside this limit. Ended incidents get no more telemetry snapshots. A telemetry snapshot does not raise `version`, which counts only joins, leaves and ends. Each attribute carries `received_at`, the time this service received it. | `TELEMETRY_INTERVAL_SECONDS` and `run` in `incident-service/app/broadcast.py` |
+| A11 | §7.2, FR-3.1, FR-3.3, §9 | `drones` holds every stored telemetry key for each drone, unchanged. Docks are left out. A drone appears after its first message. | `_drones` in `broadcast.py` |
+| A12 | §7.2, §7.3 | All incidents show all drones. Drones are not assigned to incidents. | `_drones` in `broadcast.py` |
 | A13 | §7.5, §8 (record) | Everything is in memory: a restart erases all incidents. No times or history are stored. | `IncidentStore` in `incidents.py` |
 | A14 | §7.1 | Names, titles and session ids must be 1 to 200 characters after trimming spaces. | `Text` in `routes.py` |
 | A15 | §8 (network) | A client 100 snapshots behind is disconnected. When it reconnects it gets the current snapshot. | `MAX_PENDING` in `live.py` |

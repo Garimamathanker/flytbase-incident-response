@@ -1,0 +1,58 @@
+"""Builds snapshots and decides when to send them."""
+import asyncio
+import json
+import logging
+from typing import Any
+
+from .incidents import Incident, IncidentStore
+from .live import LiveHub
+from .telemetry import TelemetryClient
+
+log = logging.getLogger("incident.broadcast")
+
+# Telemetry arrives about 36 times a second; clients get it at most once per this many seconds.
+TELEMETRY_INTERVAL_SECONDS = 1.0
+
+
+class Broadcaster:
+    def __init__(self, store: IncidentStore, hub: LiveHub, telemetry: TelemetryClient) -> None:
+        self._store = store
+        self._hub = hub
+        self._telemetry = telemetry
+        # Telemetry revision in the last snapshot sent, per incident.
+        self._sent: dict[str, int] = {}
+
+    def _drones(self) -> dict[str, Any]:
+        # The device list is only used to leave docks out. Each drone's telemetry is passed on
+        # untouched: attribute -> {"received_at", "payload"}.
+        docks = {d.get("id") for d in self._telemetry.devices if isinstance(d, dict) and d.get("type") == "dock"}
+        return {device_id: attrs for device_id, attrs in self._telemetry.latest.items() if device_id not in docks}
+
+    def snapshot(self, incident: Incident) -> dict[str, Any]:
+        return {
+            "incident": incident.public(),
+            "participants": [p.public() for p in incident.participants.values()],
+            "drones": self._drones(),
+        }
+
+    def send(self, incident: Incident) -> dict[str, Any]:
+        """Send one snapshot to everyone and return it."""
+        snap = self.snapshot(incident)
+        self._hub.broadcast(incident.id, json.dumps(snap))
+        self._sent[incident.id] = self._telemetry.revision
+        return snap
+
+    async def run(self) -> None:
+        """Send telemetry changes. Many messages within one interval become one snapshot."""
+        while True:
+            await asyncio.sleep(TELEMETRY_INTERVAL_SECONDS)
+            try:
+                for incident in self._store.all():
+                    if (
+                        incident.status == "active"
+                        and self._hub.has_clients(incident.id)
+                        and self._sent.get(incident.id) != self._telemetry.revision
+                    ):
+                        self.send(incident)
+            except Exception:
+                log.exception("telemetry broadcast failed, trying again next time")

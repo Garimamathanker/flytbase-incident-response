@@ -35,13 +35,24 @@ async def call(method, path, body=None):
     return await asyncio.to_thread(http, method, path, body)
 
 
+seen = {}  # socket -> last incident version it got
+
+
 async def recv(ws):
-    return await asyncio.wait_for(ws.recv(), 5)
+    """Next join/leave/end snapshot. Telemetry snapshots repeat a version and are skipped here;
+    check_telemetry.py covers them."""
+    async with asyncio.timeout(5):
+        while True:
+            text = await ws.recv()
+            version = json.loads(text)["incident"]["version"]
+            if version != seen.get(ws):
+                seen[ws] = version
+                return text
 
 
 async def silent(ws):
     try:
-        await asyncio.wait_for(ws.recv(), 0.7)
+        await asyncio.wait_for(recv(ws), 1.5)
         return False
     except asyncio.TimeoutError:
         return True
