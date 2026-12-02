@@ -1,0 +1,25 @@
+# Testing harness
+
+The starter must already be running (`docker compose up -d`). From this folder, on Windows:
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m playwright install chromium
+.venv/Scripts/python -m pytest
+```
+
+On Mac/Linux use `.venv/bin/python`. Each run writes `reports/<time>-<pid>/report.json` and `report.html`.
+
+| File | Job |
+|---|---|
+| `harness/control.py` | Add/remove drones, takeoff/land, apply/clear faults |
+| `harness/telemetry.py` | Keep the latest socket.io values, to compare with the UI |
+| `harness/report.py` | Write the report; gives tests the `case` fixture |
+| `harness/settings.py` | URLs and other settings, changed with environment variables |
+| `conftest.py` | Fixtures: `control`, `telemetry`, `browser`, `page` |
+| `sanity/` | Checks that the starter Cockpit opens |
+
+- `control` undoes its own changes after each test. If it flew a drone, it resets the simulator, which docks **every** drone.
+- Removing one of the 4 boot drones cannot be undone without restarting the simulator.
+- A drone command that the simulator refuses raises `ControlError`.
