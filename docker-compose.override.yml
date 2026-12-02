@@ -67,3 +67,7 @@ services:
           action: rebuild
         - path: ./package-lock.json
           action: rebuild
+
+  incident:
+    environment:
+      INCIDENT_DEBUG: ${INCIDENT_DEBUG:-true}

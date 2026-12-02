@@ -1,0 +1,46 @@
+import asyncio
+import contextlib
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from . import config
+from .telemetry import TelemetryClient
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
+
+telemetry = TelemetryClient()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    task = asyncio.create_task(telemetry.run())
+    yield
+    task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await task
+
+
+app = FastAPI(title="Incident service", lifespan=lifespan)
+
+
+@app.get("/health")
+async def health() -> dict:
+    return {
+        "status": "ok",
+        "telemetry": "connected" if telemetry.connected else "disconnected",
+        "connections": telemetry.connect_count,
+        "devices": len(telemetry.devices),
+        "subscribed_topics": len(telemetry.subscribed),
+        "messages_received": telemetry.message_count,
+        "last_message_at": telemetry.last_message_at,
+    }
+
+
+if config.DEBUG_ENDPOINTS:
+
+    @app.get("/debug/latest")
+    async def debug_latest() -> dict:
+        return {"devices": telemetry.devices, "latest": telemetry.latest}
