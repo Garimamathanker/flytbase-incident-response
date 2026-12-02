@@ -4,7 +4,7 @@ import json
 import logging
 from typing import Any
 
-from .incidents import Incident, IncidentStore
+from .incidents import Event, Incident, IncidentStore
 from .live import LiveHub
 from .telemetry import TelemetryClient
 
@@ -41,6 +41,18 @@ class Broadcaster:
         self._hub.broadcast(incident.id, json.dumps(snap))
         self._sent[incident.id] = self._telemetry.revision
         return snap
+
+    @staticmethod
+    def event_text(event: Event) -> str:
+        return json.dumps({"event": event.public()})
+
+    def send_event(self, incident: Incident, event: Event) -> None:
+        self._hub.broadcast_event(incident.id, self.event_text(event), event.visible_to)
+
+    def send_change(self, incident: Incident) -> dict[str, Any]:
+        """For join, leave and end, right after the change: its event, then the snapshot."""
+        self.send_event(incident, incident.events[-1])
+        return self.send(incident)
 
     async def run(self) -> None:
         """Send telemetry changes. Many messages within one interval become one snapshot."""
