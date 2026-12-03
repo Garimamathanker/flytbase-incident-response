@@ -10,6 +10,7 @@ services:
       BUG_MARKER_NOT_BROADCAST: ${BUG_MARKER_NOT_BROADCAST:-false}
       BUG_HISTORY_WRONG: ${BUG_HISTORY_WRONG:-false}
       BUG_DUPLICATE_ON_RECOVERY: ${BUG_DUPLICATE_ON_RECOVERY:-false}
+      BUG_TELEMETRY_WRONG_DRONE: ${BUG_TELEMETRY_WRONG_DRONE:-false}
     volumes:
       - ./bugs/incident:/srv/bugs:ro
   frontend:

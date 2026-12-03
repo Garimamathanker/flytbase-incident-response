@@ -187,5 +187,86 @@
       "scenarios/test_level3.py::test_history_order_and_actors": "pass",
       "scenarios/test_level3.py::test_direct_message_stays_private": "pass"
     }
+  },
+  "BUG_TELEMETRY_WRONG_DRONE-before-test-change": {
+    "exit_code": 0,
+    "report_with_traces": "tests/reports/20261203-090914-19104",
+    "results": {
+      "sanity/test_cockpit_opens.py::test_cockpit_opens": "pass",
+      "incident/test_chat_markers.py::test_chat_marker_direct_message_and_late_join": "pass",
+      "incident/test_chat_markers.py::test_not_sent_until_confirmed_then_retry": "pass",
+      "incident/test_chat_markers.py::test_connection_lost_keeps_drafts_and_catches_up": "pass",
+      "incident/test_chat_markers.py::test_recipient_who_left_never_becomes_everyone": "pass",
+      "incident/test_chat_markers.py::test_phone_width[320]": "pass",
+      "incident/test_chat_markers.py::test_phone_width[390]": "pass",
+      "incident/test_incident_page.py::test_two_browsers_join_once": "pass",
+      "incident/test_incident_page.py::test_reload_same_person_new_tab_other_person": "pass",
+      "incident/test_incident_page.py::test_reconnects_and_shows_unknown_telemetry": "pass",
+      "scenarios/test_level1.py::test_double_click_joins_once": "pass",
+      "scenarios/test_level1.py::test_chat_arrives_on_the_other_screen": "pass",
+      "scenarios/test_level1.py::test_phone_375": "pass",
+      "scenarios/test_level1.py::test_whole_journey": "pass",
+      "scenarios/test_level2.py::test_participants_match_the_api": "pass",
+      "scenarios/test_level2.py::test_drone_telemetry_matches_the_socket": "pass",
+      "scenarios/test_level3.py::test_marker_reaches_the_other_once": "pass",
+      "scenarios/test_level3.py::test_offline_sends_arrive_once": "pass",
+      "scenarios/test_level3.py::test_lost_answer_is_not_sent_twice": "pass",
+      "scenarios/test_level3.py::test_history_order_and_actors": "pass",
+      "scenarios/test_level3.py::test_direct_message_stays_private": "pass"
+    }
+  },
+  "BUG_TELEMETRY_WRONG_DRONE": {
+    "exit_code": 1,
+    "report_with_traces": "tests/reports/20261203-091431-21620",
+    "results": {
+      "sanity/test_cockpit_opens.py::test_cockpit_opens": "pass",
+      "incident/test_chat_markers.py::test_chat_marker_direct_message_and_late_join": "pass",
+      "incident/test_chat_markers.py::test_not_sent_until_confirmed_then_retry": "pass",
+      "incident/test_chat_markers.py::test_connection_lost_keeps_drafts_and_catches_up": "pass",
+      "incident/test_chat_markers.py::test_recipient_who_left_never_becomes_everyone": "pass",
+      "incident/test_chat_markers.py::test_phone_width[320]": "pass",
+      "incident/test_chat_markers.py::test_phone_width[390]": "pass",
+      "incident/test_incident_page.py::test_two_browsers_join_once": "pass",
+      "incident/test_incident_page.py::test_reload_same_person_new_tab_other_person": "pass",
+      "incident/test_incident_page.py::test_reconnects_and_shows_unknown_telemetry": "pass",
+      "scenarios/test_level1.py::test_double_click_joins_once": "pass",
+      "scenarios/test_level1.py::test_chat_arrives_on_the_other_screen": "pass",
+      "scenarios/test_level1.py::test_phone_375": "pass",
+      "scenarios/test_level1.py::test_whole_journey": "pass",
+      "scenarios/test_level2.py::test_participants_match_the_api": "pass",
+      "scenarios/test_level2.py::test_drone_telemetry_matches_the_socket": "fail",
+      "scenarios/test_level3.py::test_marker_reaches_the_other_once": "pass",
+      "scenarios/test_level3.py::test_offline_sends_arrive_once": "pass",
+      "scenarios/test_level3.py::test_lost_answer_is_not_sent_twice": "pass",
+      "scenarios/test_level3.py::test_history_order_and_actors": "pass",
+      "scenarios/test_level3.py::test_direct_message_stays_private": "pass"
+    }
+  },
+  "final-off": {
+    "exit_code": 0,
+    "report_with_traces": "tests/reports/20261203-091831-11688",
+    "results": {
+      "sanity/test_cockpit_opens.py::test_cockpit_opens": "pass",
+      "incident/test_chat_markers.py::test_chat_marker_direct_message_and_late_join": "pass",
+      "incident/test_chat_markers.py::test_not_sent_until_confirmed_then_retry": "pass",
+      "incident/test_chat_markers.py::test_connection_lost_keeps_drafts_and_catches_up": "pass",
+      "incident/test_chat_markers.py::test_recipient_who_left_never_becomes_everyone": "pass",
+      "incident/test_chat_markers.py::test_phone_width[320]": "pass",
+      "incident/test_chat_markers.py::test_phone_width[390]": "pass",
+      "incident/test_incident_page.py::test_two_browsers_join_once": "pass",
+      "incident/test_incident_page.py::test_reload_same_person_new_tab_other_person": "pass",
+      "incident/test_incident_page.py::test_reconnects_and_shows_unknown_telemetry": "pass",
+      "scenarios/test_level1.py::test_double_click_joins_once": "pass",
+      "scenarios/test_level1.py::test_chat_arrives_on_the_other_screen": "pass",
+      "scenarios/test_level1.py::test_phone_375": "pass",
+      "scenarios/test_level1.py::test_whole_journey": "pass",
+      "scenarios/test_level2.py::test_participants_match_the_api": "pass",
+      "scenarios/test_level2.py::test_drone_telemetry_matches_the_socket": "pass",
+      "scenarios/test_level3.py::test_marker_reaches_the_other_once": "pass",
+      "scenarios/test_level3.py::test_offline_sends_arrive_once": "pass",
+      "scenarios/test_level3.py::test_lost_answer_is_not_sent_twice": "pass",
+      "scenarios/test_level3.py::test_history_order_and_actors": "pass",
+      "scenarios/test_level3.py::test_direct_message_stays_private": "pass"
+    }
   }
 }

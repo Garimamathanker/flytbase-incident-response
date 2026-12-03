@@ -41,3 +41,17 @@ if on("BUG_DUPLICATE_ON_RECOVERY"):
         return real_once(incident_id, session_id, client_event_id, request, action)
 
     store._once = once
+
+
+if on("BUG_TELEMETRY_WRONG_DRONE"):
+    real_drones = broadcaster._drones
+
+    def drones():
+        """The first two drones show each other's telemetry."""
+        out = real_drones()
+        if len(out) >= 2:
+            first, second = sorted(out)[:2]
+            out[first], out[second] = out[second], out[first]
+        return out
+
+    broadcaster._drones = drones

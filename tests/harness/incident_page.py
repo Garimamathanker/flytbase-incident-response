@@ -85,16 +85,17 @@ def failed_count(page: Page) -> int:
     return page.get_by_role("button", name="Retry").count()
 
 
-def telemetry_fields(page: Page) -> dict[str, dict[str, set[str]]]:
-    """drone -> attribute -> field names on screen. Read in one go, so one screen is compared."""
+def telemetry_values(page: Page) -> dict[str, dict[str, dict[str, str]]]:
+    """drone -> attribute -> field -> text on screen. Read in one go, so one screen is compared."""
     raw = page.evaluate(
         """() => [...document.querySelectorAll('article')].map(a => [
             a.querySelector('h3').textContent,
             [...a.querySelectorAll('section')].map(s => [
                 s.querySelector('h4').textContent,
-                [...s.querySelectorAll('dt')].map(d => d.textContent)])])"""
+                [...s.querySelectorAll('dl > div')].map(d => [
+                    d.querySelector('dt').textContent, d.querySelector('dd').textContent])])])"""
     )
-    return {drone: {attr: set(keys) for attr, keys in attrs} for drone, attrs in raw}
+    return {drone: {attr: dict(rows) for attr, rows in attrs} for drone, attrs in raw}
 
 
 # --- API ---

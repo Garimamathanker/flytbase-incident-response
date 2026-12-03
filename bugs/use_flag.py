@@ -20,6 +20,7 @@ FLAGS = {
     "BUG_MARKER_NOT_BROADCAST": "incident",
     "BUG_HISTORY_WRONG": "incident",
     "BUG_DUPLICATE_ON_RECOVERY": "incident",
+    "BUG_TELEMETRY_WRONG_DRONE": "incident",
 }
 FILES = ["-f", "docker-compose.yml", "-f", "docker-compose.override.yml"]
 BUG_FILES = [*FILES, "-f", "bugs/docker-compose.bugs.yml"]
