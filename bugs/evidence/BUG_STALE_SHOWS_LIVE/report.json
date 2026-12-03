@@ -1,0 +1,1002 @@
+{
+  "started_at": "2026-12-03T12:25:19+05:30",
+  "finished_at": "2026-12-03T12:29:48+05:30",
+  "exit_status": 1,
+  "summary": {
+    "pass": 21,
+    "fail": 1,
+    "skip": 0,
+    "not run": 0
+  },
+  "tests": [
+    {
+      "test": "sanity/test_cockpit_opens.py::test_cockpit_opens",
+      "scenario": "Starter Cockpit opens, the socket is connected and all drones are listed",
+      "requirement": "",
+      "expected": [
+        "socket badge: 'socket connected'",
+        "drones shown: 4"
+      ],
+      "actual": [
+        "socket badge: 'socket connected'",
+        "drones shown: 4"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010",
+        "Look at the badge in the top bar",
+        "Count the drones in the Devices list",
+        "Automated: cd tests, then run: python -m pytest \"sanity/test_cockpit_opens.py::test_cockpit_opens\""
+      ],
+      "screenshot": "sanity_test_cockpit_opens.py_test_cockpit_opens.png",
+      "more_screenshots": [],
+      "trace": "sanity_test_cockpit_opens.py_test_cockpit_opens.trace.zip",
+      "duration_seconds": 57.78,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_chat_marker_direct_message_and_late_join",
+      "scenario": "Chat and markers reach the other browser, a direct message stays private, a late joiner sees history",
+      "requirement": "",
+      "expected": [
+        "Asha chat: ['Hello all']",
+        "Asha markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Ravi chat: ['Hello all']",
+        "Ravi markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Meera chat: ['Hello all']",
+        "Meera markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Asha chat: ['Hello all', 'Only for Ravi', 'After the secret']",
+        "Ravi chat: ['Hello all', 'Only for Ravi', 'After the secret']",
+        "Meera chat: ['Hello all', 'After the secret']",
+        "secret anywhere on Meera's page: 0",
+        "late joiner's history: ['Asha joined', 'Ravi joined', 'Meera joined', 'Asha said to everyone: Hello all', 'Asha added marker Smoke seen at 18.5204, 73.8567', 'Asha said to everyone: After the secret', 'Zoya joined']",
+        "late joiner's chat: ['Hello all', 'After the secret']",
+        "late joiner's markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "seq numbers (6 is the hidden direct message): [1, 2, 3, 4, 5, 7, 8]",
+        "events without a time: 0",
+        "Meera chat after reload: ['Hello all', 'After the secret']",
+        "secret on Meera's page after reload: 0"
+      ],
+      "actual": [
+        "Asha chat: ['Hello all']",
+        "Asha markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Ravi chat: ['Hello all']",
+        "Ravi markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Meera chat: ['Hello all']",
+        "Meera markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "Asha chat: ['Hello all', 'Only for Ravi', 'After the secret']",
+        "Ravi chat: ['Hello all', 'Only for Ravi', 'After the secret']",
+        "Meera chat: ['Hello all', 'After the secret']",
+        "secret anywhere on Meera's page: 0",
+        "late joiner's history: ['Asha joined', 'Ravi joined', 'Meera joined', 'Asha said to everyone: Hello all', 'Asha added marker Smoke seen at 18.5204, 73.8567', 'Asha said to everyone: After the secret', 'Zoya joined']",
+        "late joiner's chat: ['Hello all', 'After the secret']",
+        "late joiner's markers: ['Smoke seen 18.5204, 73.8567 · by Asha']",
+        "seq numbers (6 is the hidden direct message): [1, 2, 3, 4, 5, 7, 8]",
+        "events without a time: 0",
+        "Meera chat after reload: ['Hello all', 'After the secret']",
+        "secret on Meera's page after reload: 0"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test 4028ce07'",
+        "Join as Asha",
+        "Join as Ravi",
+        "Join as Meera",
+        "Asha sends a chat to everyone and adds a marker",
+        "Asha sends Ravi a direct message, then one more to everyone",
+        "A late joiner opens the incident",
+        "Join as Zoya",
+        "Meera reloads: the direct message must not come back through history",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_chat_marker_direct_message_and_late_join\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_chat_marker_direct_message_and_late_join.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_chat_marker_direct_message_and_late_join.trace.zip",
+      "duration_seconds": 12.69,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_not_sent_until_confirmed_then_retry",
+      "scenario": "No Sent before the server answers; a lost answer shows Failed and Retry does not duplicate",
+      "requirement": "",
+      "expected": [
+        "sent shown: 0",
+        "Ravi chat: ['Are you there?']",
+        "copies while waiting: ['Are you there?']",
+        "sent shown while waiting: 0",
+        "sent shown after failure: 0",
+        "requests: 2",
+        "same client_event_id: 1",
+        "Asha chat: ['Are you there?']",
+        "Ravi chat: ['Are you there?']",
+        "stored on server: ['Are you there?']"
+      ],
+      "actual": [
+        "sent shown: 0",
+        "Ravi chat: ['Are you there?']",
+        "copies while waiting: ['Are you there?']",
+        "sent shown while waiting: 0",
+        "sent shown after failure: 0",
+        "requests: 2",
+        "same client_event_id: 1",
+        "Asha chat: ['Are you there?']",
+        "Ravi chat: ['Are you there?']",
+        "stored on server: ['Are you there?']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test d16a9a79'",
+        "Join as Asha",
+        "Asha sends a message; its request is held back",
+        "The server stores it, but the answer is lost",
+        "Press Retry",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_not_sent_until_confirmed_then_retry\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_not_sent_until_confirmed_then_retry.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_not_sent_until_confirmed_then_retry.trace.zip",
+      "duration_seconds": 4.11,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_connection_lost_keeps_drafts_and_catches_up",
+      "scenario": "Offline: drafts stay, failed sends retry by themselves, missed events arrive once",
+      "requirement": "",
+      "expected": [
+        "Asha history: ['Asha joined', 'Ravi joined']",
+        "status while down: 'Connection lost. Reconnecting…'",
+        "Retry buttons: 2",
+        "Ravi's message is stored: ['Missed by Asha']",
+        "Asha has not seen it: ['Sent offline']",
+        "status after: 'Connected'",
+        "Asha chat: ['Missed by Asha', 'Sent offline']",
+        "Asha markers: ['Offline marker 10, 20 · by Asha']",
+        "Asha seqs: [1, 2, 3, 4, 5]",
+        "Ravi chat: ['Missed by Asha', 'Sent offline']",
+        "Ravi markers: ['Offline marker 10, 20 · by Asha']",
+        "Ravi seqs: [1, 2, 3, 4, 5]",
+        "Retry buttons left: 0",
+        "reconnected from last_seq: True",
+        "each item kept one client_event_id: 2",
+        "stored on server: ['Missed by Asha', 'Sent offline', 'Offline marker']",
+        "chat draft: 'half a message'",
+        "marker draft: ['1.5', '-2.5', 'half a marker']"
+      ],
+      "actual": [
+        "Asha history: ['Asha joined', 'Ravi joined']",
+        "status while down: 'Connection lost. Reconnecting…'",
+        "Retry buttons: 2",
+        "Ravi's message is stored: ['Missed by Asha']",
+        "Asha has not seen it: ['Sent offline']",
+        "status after: 'Connected'",
+        "Asha chat: ['Missed by Asha', 'Sent offline']",
+        "Asha markers: ['Offline marker 10, 20 · by Asha']",
+        "Asha seqs: [1, 2, 3, 4, 5]",
+        "Ravi chat: ['Missed by Asha', 'Sent offline']",
+        "Ravi markers: ['Offline marker 10, 20 · by Asha']",
+        "Ravi seqs: [1, 2, 3, 4, 5]",
+        "Retry buttons left: 0",
+        "reconnected from last_seq: True",
+        "each item kept one client_event_id: 2",
+        "stored on server: ['Missed by Asha', 'Sent offline', 'Offline marker']",
+        "chat draft: 'half a message'",
+        "marker draft: ['1.5', '-2.5', 'half a marker']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test f13e4376'",
+        "Join as Asha",
+        "Join as Ravi",
+        "Cut Asha's connection, then Asha sends a chat and a marker and types two drafts",
+        "Connection comes back",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_connection_lost_keeps_drafts_and_catches_up\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_connection_lost_keeps_drafts_and_catches_up.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_connection_lost_keeps_drafts_and_catches_up.trace.zip",
+      "duration_seconds": 7.39,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_recipient_who_left_never_becomes_everyone",
+      "scenario": "If the chosen person leaves, sending is blocked instead of going to everyone",
+      "requirement": "",
+      "expected": [
+        "Send disabled: True",
+        "still chosen: 'Ravi (left)'",
+        "draft kept: 'private words'"
+      ],
+      "actual": [
+        "Send disabled: True",
+        "still chosen: 'Ravi (left)'",
+        "draft kept: 'private words'"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test 3e0110ee'",
+        "Join as Asha",
+        "Join as Ravi",
+        "Ravi leaves while Asha is typing to Ravi",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_recipient_who_left_never_becomes_everyone\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_recipient_who_left_never_becomes_everyone.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_recipient_who_left_never_becomes_everyone.trace.zip",
+      "duration_seconds": 3.75,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_phone_width[320]",
+      "scenario": "Nothing is wider than a phone screen, even with long text",
+      "requirement": "",
+      "expected": [
+        "chat: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']",
+        "page scrolls sideways: False",
+        "Send on screen: True",
+        "Add marker on screen: True"
+      ],
+      "actual": [
+        "chat: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']",
+        "page scrolls sideways: False",
+        "Send on screen: True",
+        "Add marker on screen: True"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test 23f0ad9f'",
+        "Join as AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "Make the page 320 px wide",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_phone_width[320]\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_phone_width_320_.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_phone_width_320_.trace.zip",
+      "duration_seconds": 2.2,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_chat_markers.py::test_phone_width[390]",
+      "scenario": "Nothing is wider than a phone screen, even with long text",
+      "requirement": "",
+      "expected": [
+        "chat: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']",
+        "page scrolls sideways: False",
+        "Send on screen: True",
+        "Add marker on screen: True"
+      ],
+      "actual": [
+        "chat: ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx']",
+        "page scrolls sideways: False",
+        "Send on screen: True",
+        "Add marker on screen: True"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test ebc5f6e6'",
+        "Join as AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "Make the page 390 px wide",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_chat_markers.py::test_phone_width[390]\""
+      ],
+      "screenshot": "incident_test_chat_markers.py_test_phone_width_390_.png",
+      "more_screenshots": [],
+      "trace": "incident_test_chat_markers.py_test_phone_width_390_.trace.zip",
+      "duration_seconds": 2.49,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_incident_page.py::test_two_browsers_join_once",
+      "scenario": "Two browsers join one incident and see each other; a double click on Join adds one name",
+      "requirement": "",
+      "expected": [
+        "Join disabled while waiting: True",
+        "join requests sent: 1",
+        "browser 1 names: ['Asha', 'Ravi']",
+        "browser 2 names: ['Asha', 'Ravi']",
+        "browser 1 names after leave: ['Asha']",
+        "browser 1 shows ended: 1",
+        "browser 1 End buttons: 0",
+        "browser 2 shows ended: 1",
+        "browser 2 End buttons: 0"
+      ],
+      "actual": [
+        "Join disabled while waiting: True",
+        "join requests sent: 1",
+        "browser 1 names: ['Asha', 'Ravi']",
+        "browser 2 names: ['Asha', 'Ravi']",
+        "browser 1 names after leave: ['Asha']",
+        "browser 1 shows ended: 1",
+        "browser 1 End buttons: 0",
+        "browser 2 shows ended: 1",
+        "browser 2 End buttons: 0"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test be5c413d'",
+        "Browser 2: choose the same incident from the list",
+        "Browser 1: hold back the join answer, then double click Join as Asha",
+        "Let the join request through",
+        "Browser 2: double click Join as Ravi, with no delay",
+        "Browser 2 leaves, then browser 1 ends the incident",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_incident_page.py::test_two_browsers_join_once\""
+      ],
+      "screenshot": "incident_test_incident_page.py_test_two_browsers_join_once.png",
+      "more_screenshots": [],
+      "trace": "incident_test_incident_page.py_test_two_browsers_join_once.trace.zip",
+      "duration_seconds": 5.19,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_incident_page.py::test_reload_same_person_new_tab_other_person",
+      "scenario": "A reload keeps the same participant; a copied tab becomes a different one",
+      "requirement": "",
+      "expected": [
+        "names after reload: ['Asha']",
+        "tab 1 names: ['Asha', \"Asha's second tab\"]",
+        "tab 2 names: ['Asha', \"Asha's second tab\"]"
+      ],
+      "actual": [
+        "names after reload: ['Asha']",
+        "tab 1 names: ['Asha', \"Asha's second tab\"]",
+        "tab 2 names: ['Asha', \"Asha's second tab\"]"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test 6dc36c7a'",
+        "Join as Asha",
+        "Reload the tab",
+        "Open a tab that gets a copy of sessionStorage, like Duplicate tab",
+        "Join as Asha's second tab",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_incident_page.py::test_reload_same_person_new_tab_other_person\""
+      ],
+      "screenshot": "incident_test_incident_page.py_test_reload_same_person_new_tab_other_person.png",
+      "more_screenshots": [],
+      "trace": "incident_test_incident_page.py_test_reload_same_person_new_tab_other_person.trace.zip",
+      "duration_seconds": 4.56,
+      "check_failed": false
+    },
+    {
+      "test": "incident/test_incident_page.py::test_reconnects_and_shows_unknown_telemetry",
+      "scenario": "A dropped socket reconnects and gets a new snapshot; telemetry never seen before is shown",
+      "requirement": "",
+      "expected": [
+        "unknown telemetry: 'deep.level 7'",
+        "real drones + fake one: 5",
+        "status while down: 'Connection lost. Reconnecting…'",
+        "retried with growing waits (2 tries in 3.5 s): 2",
+        "not shown while down: []",
+        "status after: 'Connected'",
+        "new snapshot arrived: ['Ravi']"
+      ],
+      "actual": [
+        "unknown telemetry: 'deep.level 7'",
+        "real drones + fake one: 5",
+        "status while down: 'Connection lost. Reconnecting…'",
+        "retried with growing waits (2 tries in 3.5 s): 2",
+        "not shown while down: []",
+        "status after: 'Connected'",
+        "new snapshot arrived: ['Ravi']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Test 80765ae1'",
+        "Look for an attribute that no code knows about",
+        "Close the socket and refuse new ones",
+        "Meanwhile someone else joins through the API, then allow sockets again",
+        "Automated: cd tests, then run: python -m pytest \"incident/test_incident_page.py::test_reconnects_and_shows_unknown_telemetry\""
+      ],
+      "screenshot": "incident_test_incident_page.py_test_reconnects_and_shows_unknown_telemetry.png",
+      "more_screenshots": [],
+      "trace": "incident_test_incident_page.py_test_reconnects_and_shows_unknown_telemetry.trace.zip",
+      "duration_seconds": 8.77,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_freshness.py::test_old_data_never_looks_live",
+      "scenario": "Every drone is Live while the simulator runs, becomes Stale when it goes offline, and is never Live until it is back",
+      "requirement": "Product Requirements §8.1: old or disconnected data must never look live",
+      "expected": [
+        "drones: 4",
+        "labels while the simulator runs: {'drone-1': 'Live', 'drone-2': 'Live', 'drone-3': 'Live', 'drone-4': 'Live'}",
+        "labels after the simulator went offline: {'drone-1': 'Stale', 'drone-2': 'Stale', 'drone-3': 'Stale', 'drone-4': 'Stale'}"
+      ],
+      "actual": [
+        "drones: 4",
+        "labels while the simulator runs: {'drone-1': 'Live', 'drone-2': 'Live', 'drone-3': 'Live', 'drone-4': 'Live'}",
+        "labels after the simulator went offline: {'drone-1': 'Live', 'drone-2': 'Live', 'drone-3': 'Live', 'drone-4': 'Live'}"
+      ],
+      "result": "fail",
+      "issue": "[call] AssertionError: labels after the simulator went offline: expected {'drone-1': 'Stale', 'drone-2': 'Stale', 'drone-3': 'Stale', 'drone-4': 'Stale'}, got {'drone-1': 'Live', 'drone-2': 'Live', 'drone-3': 'Live', 'drone-4': 'Live'}\nassert {'drone-1': '...ne-4': 'Live'} == {'drone-1': '...e-4': 'Stale'}\n  \n  Differing items:\n  {'drone-3': 'Live'} != {'drone-3': 'Stale'}\n  {'drone-2': 'Live'} != {'drone-2': 'Stale'}\n  {'drone-4': 'Live'} != {'drone-4': 'Stale'}\n  {'drone-1': 'Live'} != {'drone-1': 'Stale'}\n  Use -v to get more diff",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 827160e9' as Starter",
+        "Take the simulator offline (sim-offline) and wait",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_freshness.py::test_old_data_never_looks_live\""
+      ],
+      "screenshot": "scenarios_test_freshness.py_test_old_data_never_looks_live.png",
+      "more_screenshots": [],
+      "trace": "scenarios_test_freshness.py_test_old_data_never_looks_live.trace.zip",
+      "duration_seconds": 43.87,
+      "check_failed": true
+    },
+    {
+      "test": "scenarios/test_level1.py::test_double_click_joins_once",
+      "scenario": "A double click on Join while the network is slow adds one participant, with one name",
+      "requirement": "PDF \"Inject bugs and catch them\": join exactly once; PDF §7.1",
+      "expected": [
+        "unanswered join requests: 0",
+        "names on Asha's screen: ['Asha']",
+        "names on the watcher's screen: ['Asha']",
+        "participants on the server: ['Asha']",
+        "join requests sent: 1"
+      ],
+      "actual": [
+        "unanswered join requests: 0",
+        "names on Asha's screen: ['Asha']",
+        "names on the watcher's screen: ['Asha']",
+        "participants on the server: ['Asha']",
+        "join requests sent: 1"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 385b835a' as Starter",
+        "watcher: open http://localhost:4010/incident?id=fc6b114397ef47fe956f76072d8752df in a separate browser",
+        "Slow network: hold every join request. Type Asha and double click Join",
+        "Let the join requests through and wait for all the answers",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level1.py::test_double_click_joins_once\""
+      ],
+      "screenshot": "scenarios_test_level1.py_test_double_click_joins_once.png",
+      "more_screenshots": [
+        "scenarios_test_level1.py_test_double_click_joins_once-watcher.png"
+      ],
+      "trace": "scenarios_test_level1.py_test_double_click_joins_once.trace.zip",
+      "duration_seconds": 6.94,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level1.py::test_chat_arrives_on_the_other_screen",
+      "scenario": "A chat message is shown on the other person's screen, not only as Sent on the sender's",
+      "requirement": "PDF §7.3 and \"Inject bugs and catch them\": a message marked sent must really be delivered",
+      "expected": [
+        "messages on Ravi's screen: ['Smoke at gate 2']",
+        "Ravi sees who wrote it: True",
+        "Asha's screen says Sent: True",
+        "messages on Asha's screen: ['Smoke at gate 2', 'On my way']"
+      ],
+      "actual": [
+        "messages on Ravi's screen: ['Smoke at gate 2']",
+        "Ravi sees who wrote it: True",
+        "Asha's screen says Sent: True",
+        "messages on Asha's screen: ['Smoke at gate 2', 'On my way']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 4a67b100' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=0a3538773a6e40d7b20822f38b8f9199 in a separate browser",
+        "Join as Ravi",
+        "Send chat 'Smoke at gate 2' to Everyone",
+        "Send chat 'On my way' to Everyone",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level1.py::test_chat_arrives_on_the_other_screen\""
+      ],
+      "screenshot": "scenarios_test_level1.py_test_chat_arrives_on_the_other_screen.png",
+      "more_screenshots": [
+        "scenarios_test_level1.py_test_chat_arrives_on_the_other_screen-Ravi.png"
+      ],
+      "trace": "scenarios_test_level1.py_test_chat_arrives_on_the_other_screen.trace.zip",
+      "duration_seconds": 8.04,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level1.py::test_phone_375",
+      "scenario": "At 375 px nothing is cut off or overlapping, and every step still works",
+      "requirement": "Task request: the layout must not break at 375 px",
+      "expected": [
+        "layout problems on the list: []",
+        "layout problems before joining: []",
+        "chat and marker arrived: (1, 1)",
+        "layout problems with content: []"
+      ],
+      "actual": [
+        "layout problems on the list: []",
+        "layout problems before joining: []",
+        "chat and marker arrived: (1, 1)",
+        "layout problems with content: []"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Make the window 375 x 667",
+        "Open http://localhost:4010/incident and start incident 'Scenario 04210cbc' as Starter",
+        "Join as Asha with a rather long full name",
+        "Send chat 'A long message without spaces: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' to Everyone",
+        "Add marker 'A marker label long enough to need two lines' at -12.345678, -123.456789",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level1.py::test_phone_375\""
+      ],
+      "screenshot": "scenarios_test_level1.py_test_phone_375.png",
+      "more_screenshots": [],
+      "trace": "scenarios_test_level1.py_test_phone_375.trace.zip",
+      "duration_seconds": 3.54,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level1.py::test_whole_journey",
+      "scenario": "Start, join, chat, marker, leave, end, then review the history afterwards",
+      "requirement": "PDF §7.1 (start, join, leave, end), §7.3 (chat, markers), §7.5 (record of who did what)",
+      "expected": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "names on Ravi's screen: ['Asha', 'Ravi']",
+        "Ravi's messages: ['Fire on the roof']",
+        "Asha's markers: ['Roof']",
+        "names on Asha's screen: ['Asha']",
+        "Asha sees it ended: 1",
+        "Asha cannot send: True",
+        "Ravi sees it ended: 1",
+        "Ravi cannot send: True",
+        "history on Asha's screen: ['Asha joined', 'Ravi joined', 'Asha said to everyone: Fire on the roof', 'Ravi added marker Roof at 18.52, 73.85', 'Ravi left', 'Asha ended the incident']",
+        "history for the reviewer: ['Asha joined', 'Ravi joined', 'Asha said to everyone: Fire on the roof', 'Ravi added marker Roof at 18.52, 73.85', 'Ravi left', 'Asha ended the incident']",
+        "numbers in the history: [1, 2, 3, 4, 5, 6]"
+      ],
+      "actual": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "names on Ravi's screen: ['Asha', 'Ravi']",
+        "Ravi's messages: ['Fire on the roof']",
+        "Asha's markers: ['Roof']",
+        "names on Asha's screen: ['Asha']",
+        "Asha sees it ended: 1",
+        "Asha cannot send: True",
+        "Ravi sees it ended: 1",
+        "Ravi cannot send: True",
+        "history on Asha's screen: ['Asha joined', 'Ravi joined', 'Asha said to everyone: Fire on the roof', 'Ravi added marker Roof at 18.52, 73.85', 'Ravi left', 'Asha ended the incident']",
+        "history for the reviewer: ['Asha joined', 'Ravi joined', 'Asha said to everyone: Fire on the roof', 'Ravi added marker Roof at 18.52, 73.85', 'Ravi left', 'Asha ended the incident']",
+        "numbers in the history: [1, 2, 3, 4, 5, 6]"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 93f6f26e' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident in a separate browser",
+        "Ravi: choose the incident from the list",
+        "Join as Ravi",
+        "Send chat 'Fire on the roof' to Everyone",
+        "Add marker 'Roof' at 18.52, 73.85",
+        "Ravi leaves",
+        "Asha ends the incident",
+        "reviewer: open http://localhost:4010/incident in a separate browser",
+        "Someone new opens the ended incident from the list",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level1.py::test_whole_journey\""
+      ],
+      "screenshot": "scenarios_test_level1.py_test_whole_journey.png",
+      "more_screenshots": [
+        "scenarios_test_level1.py_test_whole_journey-Ravi.png",
+        "scenarios_test_level1.py_test_whole_journey-reviewer.png"
+      ],
+      "trace": "scenarios_test_level1.py_test_whole_journey.trace.zip",
+      "duration_seconds": 8.28,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level2.py::test_participants_match_the_api",
+      "scenario": "The participant list on every screen equals the API snapshot, after every join and leave",
+      "requirement": "PDF §7.2: everyone sees the same shared state",
+      "expected": [
+        "API: ['Asha']",
+        "Asha's screen: ['Asha']",
+        "count on Asha's screen: 'Participants (1)'",
+        "Ravi's screen: ['Asha']",
+        "count on Ravi's screen: 'Participants (1)'",
+        "Meera's screen: ['Asha']",
+        "count on Meera's screen: 'Participants (1)'",
+        "API: ['Asha', 'Ravi']",
+        "Asha's screen: ['Asha', 'Ravi']",
+        "count on Asha's screen: 'Participants (2)'",
+        "Ravi's screen: ['Asha', 'Ravi']",
+        "count on Ravi's screen: 'Participants (2)'",
+        "Meera's screen: ['Asha', 'Ravi']",
+        "count on Meera's screen: 'Participants (2)'",
+        "API: ['Asha', 'Ravi', 'Meera']",
+        "Asha's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Asha's screen: 'Participants (3)'",
+        "Ravi's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Ravi's screen: 'Participants (3)'",
+        "Meera's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Meera's screen: 'Participants (3)'",
+        "API: ['Asha', 'Meera']",
+        "Asha's screen: ['Asha', 'Meera']",
+        "count on Asha's screen: 'Participants (2)'",
+        "Ravi's screen: ['Asha', 'Meera']",
+        "count on Ravi's screen: 'Participants (2)'",
+        "Meera's screen: ['Asha', 'Meera']",
+        "count on Meera's screen: 'Participants (2)'"
+      ],
+      "actual": [
+        "API: ['Asha']",
+        "Asha's screen: ['Asha']",
+        "count on Asha's screen: 'Participants (1)'",
+        "Ravi's screen: ['Asha']",
+        "count on Ravi's screen: 'Participants (1)'",
+        "Meera's screen: ['Asha']",
+        "count on Meera's screen: 'Participants (1)'",
+        "API: ['Asha', 'Ravi']",
+        "Asha's screen: ['Asha', 'Ravi']",
+        "count on Asha's screen: 'Participants (2)'",
+        "Ravi's screen: ['Asha', 'Ravi']",
+        "count on Ravi's screen: 'Participants (2)'",
+        "Meera's screen: ['Asha', 'Ravi']",
+        "count on Meera's screen: 'Participants (2)'",
+        "API: ['Asha', 'Ravi', 'Meera']",
+        "Asha's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Asha's screen: 'Participants (3)'",
+        "Ravi's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Ravi's screen: 'Participants (3)'",
+        "Meera's screen: ['Asha', 'Ravi', 'Meera']",
+        "count on Meera's screen: 'Participants (3)'",
+        "API: ['Asha', 'Meera']",
+        "Asha's screen: ['Asha', 'Meera']",
+        "count on Asha's screen: 'Participants (2)'",
+        "Ravi's screen: ['Asha', 'Meera']",
+        "count on Ravi's screen: 'Participants (2)'",
+        "Meera's screen: ['Asha', 'Meera']",
+        "count on Meera's screen: 'Participants (2)'"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 17edeab3' as Starter",
+        "Ravi: open http://localhost:4010/incident?id=dc50744e5e30471d8567d9d185b75928 in a separate browser",
+        "Meera: open http://localhost:4010/incident?id=dc50744e5e30471d8567d9d185b75928 in a separate browser",
+        "Join as Asha",
+        "Join as Ravi",
+        "Join as Meera",
+        "Ravi leaves",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level2.py::test_participants_match_the_api\""
+      ],
+      "screenshot": "scenarios_test_level2.py_test_participants_match_the_api.png",
+      "more_screenshots": [
+        "scenarios_test_level2.py_test_participants_match_the_api-Ravi.png",
+        "scenarios_test_level2.py_test_participants_match_the_api-Meera.png"
+      ],
+      "trace": "scenarios_test_level2.py_test_participants_match_the_api.trace.zip",
+      "duration_seconds": 6.64,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level2.py::test_drone_telemetry_matches_the_socket",
+      "scenario": "Every drone shows its own socket data: the same fields, and values that this drone really sent",
+      "requirement": "PDF §7.2, FR-3.1 and FR-3.3: show all live telemetry of every drone",
+      "expected": [
+        "drones on the socket: 4",
+        "drones on screen: ['drone-1', 'drone-2', 'drone-3', 'drone-4']",
+        "differences: {'only on screen': [], 'only on socket': []}",
+        "at least one field per drone attribute: True",
+        "drone-1: values this drone did not send: []",
+        "drone-2: values this drone did not send: []",
+        "drone-3: values this drone did not send: []",
+        "drone-4: values this drone did not send: []",
+        "drones whose position data is different (otherwise a mix-up could not be seen): 4"
+      ],
+      "actual": [
+        "drones on the socket: 4",
+        "drones on screen: ['drone-1', 'drone-2', 'drone-3', 'drone-4']",
+        "differences: {'only on screen': [], 'only on socket': []}",
+        "at least one field per drone attribute: True",
+        "drone-1: values this drone did not send: []",
+        "drone-2: values this drone did not send: []",
+        "drone-3: values this drone did not send: []",
+        "drone-4: values this drone did not send: []",
+        "drones whose position data is different (otherwise a mix-up could not be seen): 4"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Listen to the starter socket for all drones, then open an incident",
+        "Open http://localhost:4010/incident and start incident 'Scenario 127ee7de' as Starter",
+        "Compare the field names on screen with the socket",
+        "For every drone, compare the values on screen with the messages of that drone on the socket",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level2.py::test_drone_telemetry_matches_the_socket\""
+      ],
+      "screenshot": "scenarios_test_level2.py_test_drone_telemetry_matches_the_socket.png",
+      "more_screenshots": [],
+      "trace": "scenarios_test_level2.py_test_drone_telemetry_matches_the_socket.trace.zip",
+      "duration_seconds": 3.28,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level3.py::test_marker_reaches_the_other_once",
+      "scenario": "A marker appears live on the other person's screen, exactly once",
+      "requirement": "PDF §7.3 and \"Inject bugs and catch them\": markers reach every participant, once",
+      "expected": [
+        "markers on Ravi's screen: ['Smoke']",
+        "Ravi's messages: ['Did you get it?']",
+        "markers on Asha's screen at the end: ['Smoke']",
+        "markers on Ravi's screen at the end: ['Smoke']",
+        "markers stored: ['Smoke']"
+      ],
+      "actual": [
+        "markers on Ravi's screen: ['Smoke']",
+        "Ravi's messages: ['Did you get it?']",
+        "markers on Asha's screen at the end: ['Smoke']",
+        "markers on Ravi's screen at the end: ['Smoke']",
+        "markers stored: ['Smoke']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 35b494f2' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=668a126bfeb749bd86016a814875fa1b in a separate browser",
+        "Join as Ravi",
+        "Add marker 'Smoke' at 18.52, 73.85",
+        "Send chat 'Did you get it?' to Everyone",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level3.py::test_marker_reaches_the_other_once\""
+      ],
+      "screenshot": "scenarios_test_level3.py_test_marker_reaches_the_other_once.png",
+      "more_screenshots": [
+        "scenarios_test_level3.py_test_marker_reaches_the_other_once-Ravi.png"
+      ],
+      "trace": "scenarios_test_level3.py_test_marker_reaches_the_other_once.trace.zip",
+      "duration_seconds": 3.95,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level3.py::test_offline_sends_arrive_once",
+      "scenario": "Chat and marker sent while offline arrive once each, and what was missed is caught up",
+      "requirement": "PDF §8 (network); task request: after offline nothing is lost and nothing is duplicated",
+      "expected": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "items marked as failed: 2",
+        "wrongly shown as Sent: False",
+        "Ravi's message is stored: ['Missed by Asha']",
+        "items still failed: 0",
+        "items still being sent: 0",
+        "Asha's chat: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "Asha's markers: ['Offline marker']",
+        "Asha's history numbers: [1, 2, 3, 4, 5, 6]",
+        "Ravi's chat: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "Ravi's markers: ['Offline marker']",
+        "Ravi's history numbers: [1, 2, 3, 4, 5, 6]",
+        "chats stored: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "markers stored: ['Offline marker']"
+      ],
+      "actual": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "items marked as failed: 2",
+        "wrongly shown as Sent: False",
+        "Ravi's message is stored: ['Missed by Asha']",
+        "items still failed: 0",
+        "items still being sent: 0",
+        "Asha's chat: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "Asha's markers: ['Offline marker']",
+        "Asha's history numbers: [1, 2, 3, 4, 5, 6]",
+        "Ravi's chat: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "Ravi's markers: ['Offline marker']",
+        "Ravi's history numbers: [1, 2, 3, 4, 5, 6]",
+        "chats stored: ['Missed by Asha', 'Sent offline', 'Last word']",
+        "markers stored: ['Offline marker']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario d59d3824' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=19e91094622045af976bb9e8398d84f7 in a separate browser",
+        "Join as Ravi",
+        "Asha goes offline: no requests, and the live socket is closed",
+        "Send chat 'Sent offline' to Everyone",
+        "Add marker 'Offline marker' at 18.52, 73.85",
+        "Send chat 'Missed by Asha' to Everyone",
+        "Asha comes back online; press nothing",
+        "Send chat 'Last word' to Everyone",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level3.py::test_offline_sends_arrive_once\""
+      ],
+      "screenshot": "scenarios_test_level3.py_test_offline_sends_arrive_once.png",
+      "more_screenshots": [
+        "scenarios_test_level3.py_test_offline_sends_arrive_once-Ravi.png"
+      ],
+      "trace": "scenarios_test_level3.py_test_offline_sends_arrive_once.trace.zip",
+      "duration_seconds": 3.99,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level3.py::test_lost_answer_is_not_sent_twice",
+      "scenario": "The server stores a chat and a marker but the network drops before the answer: still one of each",
+      "requirement": "PDF §8 (network) and \"Inject bugs and catch them\": recovery must not create duplicates",
+      "expected": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "items marked as failed: 2",
+        "items still failed: 0",
+        "items still being sent: 0",
+        "Asha's chat: ['Only one of me', 'Last word']",
+        "Asha's markers: ['Only one marker']",
+        "Asha's history numbers: [1, 2, 3, 4, 5]",
+        "Ravi's chat: ['Only one of me', 'Last word']",
+        "Ravi's markers: ['Only one marker']",
+        "Ravi's history numbers: [1, 2, 3, 4, 5]",
+        "chats stored: ['Only one of me', 'Last word']",
+        "markers stored: ['Only one marker']"
+      ],
+      "actual": [
+        "names on Asha's screen: ['Asha', 'Ravi']",
+        "items marked as failed: 2",
+        "items still failed: 0",
+        "items still being sent: 0",
+        "Asha's chat: ['Only one of me', 'Last word']",
+        "Asha's markers: ['Only one marker']",
+        "Asha's history numbers: [1, 2, 3, 4, 5]",
+        "Ravi's chat: ['Only one of me', 'Last word']",
+        "Ravi's markers: ['Only one marker']",
+        "Ravi's history numbers: [1, 2, 3, 4, 5]",
+        "chats stored: ['Only one of me', 'Last word']",
+        "markers stored: ['Only one marker']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario a25ceb9f' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=a12f4a69cbe64fe890f09cd48e01ca39 in a separate browser",
+        "Join as Ravi",
+        "Lose the answers of the next two requests",
+        "Send chat 'Only one of me' to Everyone",
+        "Add marker 'Only one marker' at 18.52, 73.85",
+        "Asha goes offline, then online again; press nothing",
+        "Send chat 'Last word' to Everyone",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level3.py::test_lost_answer_is_not_sent_twice\""
+      ],
+      "screenshot": "scenarios_test_level3.py_test_lost_answer_is_not_sent_twice.png",
+      "more_screenshots": [
+        "scenarios_test_level3.py_test_lost_answer_is_not_sent_twice-Ravi.png"
+      ],
+      "trace": "scenarios_test_level3.py_test_lost_answer_is_not_sent_twice.trace.zip",
+      "duration_seconds": 4.73,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level3.py::test_history_order_and_actors",
+      "scenario": "History has no missing numbers and the right person on every line, also for a late visitor",
+      "requirement": "PDF §7.5: the record says who did what, in order",
+      "expected": [
+        "Asha's messages: ['one']",
+        "markers stored: ['two']",
+        "Ravi's messages: ['one', 'three']",
+        "names on Asha's screen: ['Asha', 'Meera']",
+        "API order: [1, 2, 3, 4, 5, 6, 7]",
+        "API types: ['join', 'join', 'join', 'chat', 'marker', 'chat', 'leave']",
+        "API actors: ['Asha', 'Ravi', 'Meera', 'Ravi', 'Meera', 'Asha', 'Ravi']",
+        "API times never go back: ['2026-12-03T06:58:43.814764+00:00', '2026-12-03T06:58:45.216846+00:00', '2026-12-03T06:58:45.536621+00:00', '2026-12-03T06:58:45.776321+00:00', '2026-12-03T06:58:45.978865+00:00', '2026-12-03T06:58:46.196484+00:00', '2026-12-03T06:58:46.355873+00:00']",
+        "history of Asha: ['Asha joined', 'Ravi joined', 'Meera joined', 'Ravi said to everyone: one', 'Meera added marker two at 18.52, 73.85', 'Asha said to everyone: three', 'Ravi left']",
+        "numbers of Asha: [1, 2, 3, 4, 5, 6, 7]",
+        "history of late visitor: ['Asha joined', 'Ravi joined', 'Meera joined', 'Ravi said to everyone: one', 'Meera added marker two at 18.52, 73.85', 'Asha said to everyone: three', 'Ravi left']",
+        "numbers of late visitor: [1, 2, 3, 4, 5, 6, 7]"
+      ],
+      "actual": [
+        "Asha's messages: ['one']",
+        "markers stored: ['two']",
+        "Ravi's messages: ['one', 'three']",
+        "names on Asha's screen: ['Asha', 'Meera']",
+        "API order: [1, 2, 3, 4, 5, 6, 7]",
+        "API types: ['join', 'join', 'join', 'chat', 'marker', 'chat', 'leave']",
+        "API actors: ['Asha', 'Ravi', 'Meera', 'Ravi', 'Meera', 'Asha', 'Ravi']",
+        "API times never go back: ['2026-12-03T06:58:43.814764+00:00', '2026-12-03T06:58:45.216846+00:00', '2026-12-03T06:58:45.536621+00:00', '2026-12-03T06:58:45.776321+00:00', '2026-12-03T06:58:45.978865+00:00', '2026-12-03T06:58:46.196484+00:00', '2026-12-03T06:58:46.355873+00:00']",
+        "history of Asha: ['Asha joined', 'Ravi joined', 'Meera joined', 'Ravi said to everyone: one', 'Meera added marker two at 18.52, 73.85', 'Asha said to everyone: three', 'Ravi left']",
+        "numbers of Asha: [1, 2, 3, 4, 5, 6, 7]",
+        "history of late visitor: ['Asha joined', 'Ravi joined', 'Meera joined', 'Ravi said to everyone: one', 'Meera added marker two at 18.52, 73.85', 'Asha said to everyone: three', 'Ravi left']",
+        "numbers of late visitor: [1, 2, 3, 4, 5, 6, 7]"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario c6340234' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=68cfbdae91da4e85aecadcc3cb27b154 in a separate browser",
+        "Meera: open http://localhost:4010/incident?id=68cfbdae91da4e85aecadcc3cb27b154 in a separate browser",
+        "Join as Ravi",
+        "Join as Meera",
+        "Send chat 'one' to Everyone",
+        "Add marker 'two' at 18.52, 73.85",
+        "Send chat 'three' to Everyone",
+        "Ravi leaves",
+        "late: open http://localhost:4010/incident?id=68cfbdae91da4e85aecadcc3cb27b154 in a separate browser",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level3.py::test_history_order_and_actors\""
+      ],
+      "screenshot": "scenarios_test_level3.py_test_history_order_and_actors.png",
+      "more_screenshots": [
+        "scenarios_test_level3.py_test_history_order_and_actors-Ravi.png",
+        "scenarios_test_level3.py_test_history_order_and_actors-Meera.png",
+        "scenarios_test_level3.py_test_history_order_and_actors-late.png"
+      ],
+      "trace": "scenarios_test_level3.py_test_history_order_and_actors.trace.zip",
+      "duration_seconds": 8.13,
+      "check_failed": false
+    },
+    {
+      "test": "scenarios/test_level3.py::test_direct_message_stays_private",
+      "scenario": "A direct message is nowhere a third person could find it: screen, socket, API, reload",
+      "requirement": "PDF §8 (access); task request: a third user must not see a direct message in any way",
+      "expected": [
+        "names on Asha's screen: ['Asha', 'Ravi', 'Meera']",
+        "Ravi's messages: ['ZEBRA-7731']",
+        "Meera's messages: ['public after']",
+        "secret on Meera's page: False",
+        "Meera's messages after reload: ['public after']",
+        "secret on Meera's page after reload: False",
+        "history answer was recorded: True",
+        "secret in an HTTP answer: False",
+        "live events were recorded: True",
+        "secret in a socket message: False",
+        "secret in /incidents/ID for Meera: False",
+        "secret in /incidents/ID/events for Meera: False",
+        "secret in /incidents/ID/markers for Meera: False",
+        "secret in /incidents for Meera: False",
+        "secret in /incidents/ID for a stranger: False",
+        "secret in /incidents/ID/events for a stranger: False",
+        "secret in /incidents/ID/markers for a stranger: False",
+        "secret in /incidents for a stranger: False",
+        "late visitor's messages: ['public after']",
+        "secret on the late visitor's page: False",
+        "Ravi can still read it: ['ZEBRA-7731', 'public after']"
+      ],
+      "actual": [
+        "names on Asha's screen: ['Asha', 'Ravi', 'Meera']",
+        "Ravi's messages: ['ZEBRA-7731']",
+        "Meera's messages: ['public after']",
+        "secret on Meera's page: False",
+        "Meera's messages after reload: ['public after']",
+        "secret on Meera's page after reload: False",
+        "history answer was recorded: True",
+        "secret in an HTTP answer: False",
+        "live events were recorded: True",
+        "secret in a socket message: False",
+        "secret in /incidents/ID for Meera: False",
+        "secret in /incidents/ID/events for Meera: False",
+        "secret in /incidents/ID/markers for Meera: False",
+        "secret in /incidents for Meera: False",
+        "secret in /incidents/ID for a stranger: False",
+        "secret in /incidents/ID/events for a stranger: False",
+        "secret in /incidents/ID/markers for a stranger: False",
+        "secret in /incidents for a stranger: False",
+        "late visitor's messages: ['public after']",
+        "secret on the late visitor's page: False",
+        "Ravi can still read it: ['ZEBRA-7731', 'public after']"
+      ],
+      "result": "pass",
+      "issue": "",
+      "reproduction_steps": [
+        "Open http://localhost:4010/incident and start incident 'Scenario 8235d559' as Starter",
+        "Join as Asha",
+        "Ravi: open http://localhost:4010/incident?id=b857273aff2c43bb8a41612f63c5063c in a separate browser",
+        "Join as Ravi",
+        "Meera: open http://localhost:4010/incident?id=b857273aff2c43bb8a41612f63c5063c in a separate browser",
+        "Join as Meera",
+        "Send chat 'ZEBRA-7731' to Ravi",
+        "Send chat 'public after' to Everyone",
+        "Meera reloads the page",
+        "Look at everything Meera's browser received",
+        "Ask the API as Meera and as a stranger",
+        "A late visitor opens the incident",
+        "late: open http://localhost:4010/incident?id=b857273aff2c43bb8a41612f63c5063c in a separate browser",
+        "Automated: cd tests, then run: python -m pytest \"scenarios/test_level3.py::test_direct_message_stays_private\""
+      ],
+      "screenshot": "scenarios_test_level3.py_test_direct_message_stays_private.png",
+      "more_screenshots": [
+        "scenarios_test_level3.py_test_direct_message_stays_private-Ravi.png",
+        "scenarios_test_level3.py_test_direct_message_stays_private-Meera.png",
+        "scenarios_test_level3.py_test_direct_message_stays_private-late.png"
+      ],
+      "trace": "scenarios_test_level3.py_test_direct_message_stays_private.trace.zip",
+      "duration_seconds": 58.63,
+      "check_failed": false
+    }
+  ]
+}
