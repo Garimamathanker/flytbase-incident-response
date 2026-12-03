@@ -19,11 +19,21 @@ export interface Participant {
   name: string;
 }
 
+export interface TelemetryMessage {
+  /** Server time when the incident service got it. */
+  received_at: string;
+  payload: unknown;
+  /** True if it may be an old value that was sent again, so received_at does not say how old it is. */
+  replayed?: boolean;
+}
+
 export interface Snapshot {
+  /** Server time when this snapshot was made. */
+  server_time: string;
   incident: Incident;
   participants: Participant[];
   /** drone id -> attribute -> last message. The payload can have any shape. */
-  drones: Record<string, Record<string, { received_at: string; payload: unknown }>>;
+  drones: Record<string, Record<string, TelemetryMessage>>;
 }
 
 /** One entry of the incident log. `seq` only goes up, but may skip numbers (other people's direct messages). */

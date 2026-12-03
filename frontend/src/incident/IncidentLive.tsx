@@ -20,7 +20,7 @@ const STATUS_TEXT: Record<LiveStatus, string> = {
 
 export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBack: () => void }) {
   const sessionId = useSessionId();
-  const { snapshot, events, status, apply, addEvent } = useIncidentLive(incidentId, sessionId);
+  const { snapshot, events, status, apply, addEvent, serverNow } = useIncidentLive(incidentId, sessionId);
   const outbox = useOutbox(incidentId, sessionId, status === 'connected', addEvent);
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const { busy, error, run } = useAction();
@@ -111,7 +111,7 @@ export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBac
             {Object.keys(snapshot.drones).length === 0 && <p>No drone data.</p>}
             <div className="incident-drones">
               {Object.entries(snapshot.drones).map(([id, attributes]) => (
-                <DroneTelemetry key={id} id={id} attributes={attributes} />
+                <DroneTelemetry key={id} id={id} attributes={attributes} connected={status === 'connected'} serverNow={serverNow} />
               ))}
             </div>
           </section>

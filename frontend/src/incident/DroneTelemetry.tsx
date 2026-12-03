@@ -1,4 +1,5 @@
 import type { Snapshot } from './api';
+import { FreshnessLabel } from './FreshnessLabel';
 
 /** Turn any value into [path, text] rows, however deeply it is nested. */
 function rows(value: unknown, path = ''): [string, string][] {
@@ -12,13 +13,18 @@ function rows(value: unknown, path = ''): [string, string][] {
 interface Props {
   id: string;
   attributes: Snapshot['drones'][string];
+  connected: boolean;
+  serverNow: () => number;
 }
 
 /** Shows whatever telemetry exists. No attribute or field name is known here (FR-3.3). */
-export function DroneTelemetry({ id, attributes }: Props) {
+export function DroneTelemetry({ id, attributes, connected, serverNow }: Props) {
   return (
     <article className="panel" aria-labelledby={`drone-${id}`}>
-      <h3 id={`drone-${id}`}>{id}</h3>
+      <div className="incident-drone-title">
+        <h3 id={`drone-${id}`}>{id}</h3>
+        <FreshnessLabel id={id} attributes={attributes} connected={connected} serverNow={serverNow} />
+      </div>
       {Object.entries(attributes).map(([attribute, message]) => (
         <section key={attribute} aria-label={`${id} ${attribute}`}>
           <h4>{attribute}</h4>

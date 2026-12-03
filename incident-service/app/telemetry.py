@@ -25,8 +25,11 @@ class TelemetryClient:
         self.last_message_at: str | None = None
         self.devices: Any = []
         # latest[device_id][attribute] = {"received_at": ..., "payload": <as received>}
+        # plus "replayed": True on the first message of a topic after subscribing (see _store).
         self.latest: dict[str, dict[str, dict[str, Any]]] = {}
         self.subscribed: set[str] = set()
+        # Topics that already sent something since we subscribed on this connection.
+        self._heard: set[str] = set()
 
     async def run(self) -> None:
         """Connect forever. A fresh client per attempt means every reconnect starts with no
@@ -59,6 +62,7 @@ class TelemetryClient:
     def _make_client(self) -> socketio.AsyncClient:
         sio = socketio.AsyncClient(reconnection=False)
         self.subscribed = set()
+        self._heard = set()
         lock = asyncio.Lock()
 
         @sio.event
@@ -104,6 +108,7 @@ class TelemetryClient:
         for topic in self.subscribed - wanted:
             await sio.emit("Unsubscribe", {"topic": topic})
         self.subscribed = wanted
+        self._heard &= wanted
         for gone in set(self.latest) - ids:
             del self.latest[gone]
             self.revision += 1
@@ -114,7 +119,12 @@ class TelemetryClient:
         if topic not in self.subscribed:
             return
         _, device_id, _, attribute = topic.split("/")
-        self.latest.setdefault(device_id, {})[attribute] = {"received_at": received_at, "payload": payload}
+        message = {"received_at": received_at, "payload": payload}
+        if topic not in self._heard:
+            # The backend answers a subscription with its last kept value, however old that is.
+            self._heard.add(topic)
+            message["replayed"] = True
+        self.latest.setdefault(device_id, {})[attribute] = message
         self.message_count += 1
         self.revision += 1
         self.last_message_at = received_at

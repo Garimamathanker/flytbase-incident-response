@@ -6,7 +6,7 @@ from typing import Any
 
 from .incidents import Event, Incident, IncidentStore
 from .live import LiveHub
-from .telemetry import TelemetryClient
+from .telemetry import TelemetryClient, now_iso
 
 log = logging.getLogger("incident.broadcast")
 
@@ -26,10 +26,15 @@ class Broadcaster:
         # The device list is only used to leave docks out. Each drone's telemetry is passed on
         # untouched: attribute -> {"received_at", "payload"}.
         docks = {d.get("id") for d in self._telemetry.devices if isinstance(d, dict) and d.get("type") == "dock"}
-        return {device_id: attrs for device_id, attrs in self._telemetry.latest.items() if device_id not in docks}
+        # A drone that has sent nothing yet is listed without attributes, so the page can say so.
+        silent = {d["id"]: {} for d in self._telemetry.devices
+                  if isinstance(d, dict) and d.get("type") == "drone" and isinstance(d.get("id"), str)}
+        return silent | {i: attrs for i, attrs in self._telemetry.latest.items() if i not in docks}
 
     def snapshot(self, incident: Incident) -> dict[str, Any]:
         return {
+            # Same clock as received_at, so clients can work out ages without trusting their own clock.
+            "server_time": now_iso(),
             "incident": incident.public(),
             "participants": [p.public() for p in incident.participants.values()],
             "drones": self._drones(),

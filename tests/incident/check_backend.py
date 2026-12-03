@@ -63,7 +63,7 @@ async def both(a, b, label):
     snap = json.loads(ta)
     check(f"{label}: both clients got the same text", ta == tb,
           f"v{snap['incident']['version']}, {snap['incident']['status']}, people={[p['name'] for p in snap['participants']]}, drones={len(snap['drones'])}")
-    check(f"{label}: has incident, participants, drones", set(snap) == {"incident", "participants", "drones"})
+    check(f"{label}: has server_time, incident, participants, drones", set(snap) == {"server_time", "incident", "participants", "drones"})
     return snap
 
 

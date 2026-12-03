@@ -33,3 +33,8 @@
 .incident-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .incident-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .incident-error { color: var(--error-50); }
+.incident-drone-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.incident-freshness { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.incident-freshness.live { color: var(--success-50); }
+.incident-freshness.delayed { color: var(--caution-30); }
+.incident-freshness.stale, .incident-freshness.disconnected { color: var(--error-50); }

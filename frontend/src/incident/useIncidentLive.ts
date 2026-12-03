@@ -1,5 +1,5 @@
 /** Live snapshots and events of one incident, with automatic reconnect. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listEvents, liveUrl, type IncidentEvent, type Snapshot } from './api';
 
 export type LiveStatus = 'connecting' | 'connected' | 'reconnecting' | 'not found';
@@ -20,8 +20,15 @@ export function useIncidentLive(incidentId: string, sessionId: string | null) {
   const [events, setEvents] = useState<IncidentEvent[]>([]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
 
+  // Server time minus performance.now(), in ms. The browser's date is never used, as it may be wrong.
+  const clockOffset = useRef(-Infinity);
+  /** Server time now, in ms. Goes on counting when no snapshots arrive. */
+  const serverNow = useCallback(() => performance.now() + clockOffset.current, []);
+
   // HTTP answers and socket messages can overtake each other; never go back to an older version.
   const apply = useCallback((next: Snapshot) => {
+    // The largest offset comes from the fastest answer. A late one must not make old data look newer.
+    clockOffset.current = Math.max(clockOffset.current, Date.parse(next.server_time) - performance.now());
     setSnapshot((prev) => (prev && next.incident.version < prev.incident.version ? prev : next));
   }, []);
 
@@ -45,6 +52,7 @@ export function useIncidentLive(incidentId: string, sessionId: string | null) {
 
     const connect = () => {
       ws = new WebSocket(liveUrl(incidentId, sessionId, lastSeq));
+      let firstSnapshot = true;
       ws.onmessage = (message) => {
         if (stopped) return;
         let next: Snapshot | { event: IncidentEvent };
@@ -57,7 +65,12 @@ export function useIncidentLive(incidentId: string, sessionId: string | null) {
         retryMs = FIRST_RETRY_MS;
         setStatus('connected');
         if ('event' in next) received([next.event]);
-        else apply(next);
+        else {
+          // Start again on every connection, in case the server's clock was corrected.
+          if (firstSnapshot) clockOffset.current = -Infinity;
+          firstSnapshot = false;
+          apply(next);
+        }
       };
       ws.onclose = (event) => {
         if (stopped) return;
@@ -92,5 +105,5 @@ export function useIncidentLive(incidentId: string, sessionId: string | null) {
     };
   }, [incidentId, sessionId, apply]);
 
-  return { snapshot, events, status, apply, addEvent };
+  return { snapshot, events, status, apply, addEvent, serverNow };
 }
