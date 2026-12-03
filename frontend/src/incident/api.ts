@@ -8,6 +8,9 @@ export interface Incident {
   started_by: string;
   status: string;
   version: number;
+  /** Server times. ended_at is null while the incident is active. */
+  started_at: string;
+  ended_at: string | null;
 }
 
 export interface IncidentRow extends Incident {

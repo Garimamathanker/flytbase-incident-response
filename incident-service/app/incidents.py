@@ -12,6 +12,10 @@ from uuid import uuid4
 T = TypeVar("T")
 
 
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
 class IncidentNotFound(Exception):
     pass
 
@@ -72,6 +76,8 @@ class Incident:
     title: str
     started_by: str
     status: str = "active"
+    started_at: str = field(default_factory=_now_iso)
+    ended_at: str | None = None
     # Goes up by one on every change, so clients can tell snapshots apart.
     version: int = 1
     # Keyed by session id. The key is never sent out: whoever knows it could act as that participant.
@@ -87,7 +93,7 @@ class Incident:
             incident_id=self.id,
             type=type,
             actor=actor.public() if actor else None,
-            at=datetime.now(timezone.utc).isoformat(),
+            at=_now_iso(),
             data=data,
             audience=audience,
         )
@@ -105,6 +111,8 @@ class Incident:
             "started_by": self.started_by,
             "status": self.status,
             "version": self.version,
+            "started_at": self.started_at,
+            "ended_at": self.ended_at,
         }
 
 
@@ -177,7 +185,8 @@ class IncidentStore:
                 return None, False
             incident.status = "ended"
             incident.version += 1
-            incident.log("end", incident.participants.get(session_id) if session_id else None, {})
+            event = incident.log("end", incident.participants.get(session_id) if session_id else None, {})
+            incident.ended_at = event.at
             return None, True
 
         _, changed = self._once(incident_id, session_id, client_event_id, ("end",), action)

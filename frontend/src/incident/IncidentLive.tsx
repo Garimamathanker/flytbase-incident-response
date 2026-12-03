@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { endIncident, joinIncident, leaveIncident, type Outgoing } from './api';
 import { ChatPanel } from './ChatPanel';
 import { DroneTelemetry } from './DroneTelemetry';
+import { ElapsedTime } from './ElapsedTime';
 import { HistoryPanel } from './HistoryPanel';
 import { JoinForm } from './JoinForm';
 import { MarkerPanel } from './MarkerPanel';
@@ -60,6 +61,7 @@ export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBac
           {snapshot?.incident.title ?? 'Incident'}
         </h1>
         {snapshot && <p>Status: {snapshot.incident.status}</p>}
+        {snapshot && <ElapsedTime incident={snapshot.incident} serverNow={serverNow} />}
         <p role="status" aria-label="Connection" className={`incident-connection ${status === 'connected' ? 'ok' : ''}`}>
           {STATUS_TEXT[status]}
         </p>
