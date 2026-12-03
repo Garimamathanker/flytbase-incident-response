@@ -1,0 +1,20 @@
+# Adds the optional bugs on top of the normal stack. All flags are off by default.
+# Use bugs/use_flag.py, or:
+#   BUG_DUPLICATE_JOIN=true docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#     -f bugs/docker-compose.bugs.yml up -d --build incident frontend
+# Without this file, no bug code is loaded at all.
+services:
+  incident:
+    command: ["uvicorn", "bugs.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment:
+      BUG_MARKER_NOT_BROADCAST: ${BUG_MARKER_NOT_BROADCAST:-false}
+      BUG_HISTORY_WRONG: ${BUG_HISTORY_WRONG:-false}
+      BUG_DUPLICATE_ON_RECOVERY: ${BUG_DUPLICATE_ON_RECOVERY:-false}
+    volumes:
+      - ./bugs/incident:/srv/bugs:ro
+  frontend:
+    command: ["node", "bugs/serve.mjs"]
+    environment:
+      BUG_DUPLICATE_JOIN: ${BUG_DUPLICATE_JOIN:-false}
+    volumes:
+      - ./bugs/frontend:/app/frontend/bugs:ro

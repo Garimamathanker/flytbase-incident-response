@@ -26,13 +26,37 @@ export interface Snapshot {
   drones: Record<string, Record<string, { received_at: string; payload: unknown }>>;
 }
 
-export const liveUrl = (id: string) => `${BASE_URL.replace(/^http/, 'ws')}/ws/incidents/${encodeURIComponent(id)}`;
+/** One entry of the incident log. `seq` only goes up, but may skip numbers (other people's direct messages). */
+interface EventBase {
+  seq: number;
+  /** null when the server was not told who did it. */
+  actor: Participant | null;
+  at: string;
+}
+export type ChatEvent = EventBase & { type: 'chat'; data: { text: string; to: string | null } };
+export type MarkerEvent = EventBase & {
+  type: 'marker';
+  data: { id: string; lat: number; lon: number; label: string; created_by: Participant };
+};
+export type IncidentEvent = ChatEvent | MarkerEvent | (EventBase & { type: 'join' | 'leave' | 'end' });
 
-async function call<T>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<T> {
+/** What to send. Frozen once made: a retry must send exactly the same thing. */
+export type Outgoing =
+  | { kind: 'chat'; text: string; to: string | null }
+  | { kind: 'markers'; lat: number; lon: number; label: string };
+
+/** The server answered and said no, so nothing was stored. Any other error means we do not know. */
+export class RefusedError extends Error {}
+
+export const liveUrl = (id: string, sessionId: string, lastSeq: number) =>
+  `${BASE_URL.replace(/^http/, 'ws')}/ws/incidents/${encodeURIComponent(id)}?` +
+  new URLSearchParams({ session_id: sessionId, last_seq: String(lastSeq) }).toString();
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE_URL}${path}`, {
-      method,
+      method: body === undefined ? 'GET' : 'POST',
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -41,7 +65,11 @@ async function call<T>(path: string, body?: unknown, method = body === undefined
     throw new Error('Could not reach the incident service. Please try again.');
   }
   const json = await res.json().catch(() => undefined);
-  if (!res.ok) throw new Error(typeof json?.detail === 'string' ? json.detail : `Request failed (${res.status})`);
+  if (!res.ok) {
+    const message = typeof json?.detail === 'string' ? json.detail : `Request failed (${res.status})`;
+    throw res.status >= 400 && res.status < 500 ? new RefusedError(message) : new Error(message);
+  }
+  if (json === undefined) throw new Error('The answer from the incident service was cut off. Please try again.');
   return json as T;
 }
 
@@ -53,4 +81,9 @@ export const joinIncident = (id: string, sessionId: string, name: string) =>
   call<{ participant: Participant; snapshot: Snapshot }>(`${incidentPath(id)}/join`, { session_id: sessionId, name });
 export const leaveIncident = (id: string, sessionId: string) =>
   call<Snapshot>(`${incidentPath(id)}/leave`, { session_id: sessionId });
-export const endIncident = (id: string) => call<Snapshot>(`${incidentPath(id)}/end`, undefined, 'POST');
+export const endIncident = (id: string, sessionId: string | null) =>
+  call<Snapshot>(`${incidentPath(id)}/end`, sessionId ? { session_id: sessionId } : {});
+export const listEvents = (id: string, sessionId: string) =>
+  call<IncidentEvent[]>(`${incidentPath(id)}/events?${new URLSearchParams({ session_id: sessionId })}`);
+export const sendEvent = (id: string, sessionId: string, clientEventId: string, { kind, ...content }: Outgoing) =>
+  call<IncidentEvent>(`${incidentPath(id)}/${kind}`, { session_id: sessionId, client_event_id: clientEventId, ...content });

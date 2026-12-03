@@ -12,8 +12,8 @@
 .incident-connection.ok { color: var(--success-50); }
 .incident-actions { display: flex; gap: 8px; margin-left: auto; }
 .incident-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.incident-form label { display: flex; flex-direction: column; gap: 4px; }
-.incident-form input { font: inherit; color: var(--text-1); background: var(--bg-level-2); border: 1px solid var(--outline-secondary); border-radius: 6px; padding: 9px 10px; }
+.incident-form label { min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.incident-form input, .incident-form select, .incident-form textarea { box-sizing: border-box; max-width: 100%; font: inherit; color: var(--text-1); background: var(--bg-level-2); border: 1px solid var(--outline-secondary); border-radius: 6px; padding: 9px 10px; }
 .incident-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .incident-list button { width: 100%; text-align: left; display: flex; flex-wrap: wrap; gap: 4px 12px; overflow-wrap: anywhere; }
 .incident-list span { font-weight: 400; color: var(--text-2); }
@@ -22,3 +22,14 @@
 .incident-drones dl > div { display: flex; justify-content: space-between; gap: 12px; }
 .incident-drones dt { color: var(--text-2); }
 .incident-drones dd { margin: 0; text-align: right; overflow-wrap: anywhere; min-width: 0; font-variant-numeric: tabular-nums; }
+.incident-form .incident-wide { flex: 1 1 100%; }
+.incident-form textarea { width: 100%; resize: vertical; }
+.incident-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.incident-panels > .panel { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.incident-panels h2 { margin: 0; }
+.incident-scroll { flex: 1 1 auto; min-height: 60px; max-height: 320px; overflow: auto; }
+.incident-scroll ul, .incident-scroll ol { list-style: none; margin: 0; padding: 0; }
+.incident-scroll li { padding: 6px 0; border-top: 1px solid var(--outline-primary); }
+.incident-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.incident-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.incident-error { color: var(--error-50); }

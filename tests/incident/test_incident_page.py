@@ -44,6 +44,7 @@ def join(page, case, name):
 def other(browser):
     """A page in a second, separate browser context."""
     context = browser.new_context(viewport={"width": 1440, "height": 900})
+    context.set_default_navigation_timeout(settings.PAGE_LOAD_MS)
     yield context.new_page()
     context.close()
 

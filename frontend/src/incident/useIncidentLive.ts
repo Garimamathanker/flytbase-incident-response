@@ -1,6 +1,6 @@
-/** Live snapshots of one incident, with automatic reconnect. */
+/** Live snapshots and events of one incident, with automatic reconnect. */
 import { useCallback, useEffect, useState } from 'react';
-import { liveUrl, type Snapshot } from './api';
+import { listEvents, liveUrl, type IncidentEvent, type Snapshot } from './api';
 
 export type LiveStatus = 'connecting' | 'connected' | 'reconnecting' | 'not found';
 
@@ -8,8 +8,16 @@ const FIRST_RETRY_MS = 1000;
 const MAX_RETRY_MS = 10_000;
 const CLOSE_NOT_FOUND = 4404;
 
-export function useIncidentLive(incidentId: string) {
+/** Sorted by seq, each seq once. */
+function merge(known: IncidentEvent[], added: IncidentEvent[]): IncidentEvent[] {
+  const seen = new Set(known.map((e) => e.seq));
+  const fresh = added.filter((e) => !seen.has(e.seq));
+  return fresh.length === 0 ? known : [...known, ...fresh].sort((a, b) => a.seq - b.seq);
+}
+
+export function useIncidentLive(incidentId: string, sessionId: string | null) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [events, setEvents] = useState<IncidentEvent[]>([]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
 
   // HTTP answers and socket messages can overtake each other; never go back to an older version.
@@ -17,26 +25,39 @@ export function useIncidentLive(incidentId: string) {
     setSnapshot((prev) => (prev && next.incident.version < prev.incident.version ? prev : next));
   }, []);
 
+  /** For the answer to our own send. The socket usually brings the same event too. */
+  const addEvent = useCallback((event: IncidentEvent) => setEvents((prev) => merge(prev, [event])), []);
+
   useEffect(() => {
+    if (!sessionId) return;
     let stopped = false;
     let retryMs = FIRST_RETRY_MS;
     let timer: number | undefined;
-    let ws: WebSocket;
+    let ws: WebSocket | undefined;
+    // Everything up to here has arrived. addEvent must not raise it: our own event's answer can
+    // come before someone else's earlier event, which a reconnect would then skip.
+    let lastSeq = 0;
+
+    const received = (added: IncidentEvent[]) => {
+      for (const e of added) lastSeq = Math.max(lastSeq, e.seq);
+      setEvents((prev) => merge(prev, added));
+    };
 
     const connect = () => {
-      ws = new WebSocket(liveUrl(incidentId));
-      ws.onmessage = (event) => {
+      ws = new WebSocket(liveUrl(incidentId, sessionId, lastSeq));
+      ws.onmessage = (message) => {
         if (stopped) return;
-        let next: Snapshot;
+        let next: Snapshot | { event: IncidentEvent };
         try {
-          next = JSON.parse(event.data) as Snapshot;
+          next = JSON.parse(message.data) as Snapshot | { event: IncidentEvent };
         } catch {
           return;
         }
-        // Reset here, not on open: the first snapshot proves the connection is useful.
+        // Reset here, not on open: the first message proves the connection is useful.
         retryMs = FIRST_RETRY_MS;
         setStatus('connected');
-        apply(next);
+        if ('event' in next) received([next.event]);
+        else apply(next);
       };
       ws.onclose = (event) => {
         if (stopped) return;
@@ -50,15 +71,26 @@ export function useIncidentLive(incidentId: string) {
       };
     };
 
+    const begin = async () => {
+      try {
+        const history = await listEvents(incidentId, sessionId);
+        if (!stopped) received(history);
+      } catch {
+        // The socket then starts from last_seq 0, which brings the whole history.
+      }
+      if (!stopped) connect();
+    };
+
     setSnapshot(null);
+    setEvents([]);
     setStatus('connecting');
-    connect();
+    void begin();
     return () => {
       stopped = true;
       window.clearTimeout(timer);
-      ws.close();
+      ws?.close();
     };
-  }, [incidentId, apply]);
+  }, [incidentId, sessionId, apply]);
 
-  return { snapshot, status, apply };
+  return { snapshot, events, status, apply, addEvent };
 }

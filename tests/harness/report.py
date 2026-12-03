@@ -21,14 +21,17 @@ class Case:
 
     test: str
     scenario: str = ""
+    requirement: str = ""  # where the expected behaviour comes from
     expected: list[str] = field(default_factory=list)
     actual: list[str] = field(default_factory=list)
     result: str = "not run"
     issue: str = ""
     reproduction_steps: list[str] = field(default_factory=list)
     screenshot: str | None = None  # relative to the report folder
+    more_screenshots: list[str] = field(default_factory=list)  # the other people's pages
     trace: str | None = None  # relative to the report folder
     duration_seconds: float = 0
+    check_failed: bool = False
 
     def step(self, text: str) -> None:
         self.reproduction_steps.append(text)
@@ -37,6 +40,7 @@ class Case:
         """Record expected and actual, then fail the test if they differ."""
         self.expected.append(f"{name}: {expected!r}")
         self.actual.append(f"{name}: {actual!r}")
+        self.check_failed = actual != expected
         assert actual == expected, f"{name}: expected {expected!r}, got {actual!r}"
 
     def check_eventually(self, name: str, expected: Any, read: Callable[[], Any], timeout: float = 15) -> None:
@@ -75,13 +79,13 @@ def render_html(data: dict[str, Any]) -> str:
     cards = []
     for t in data["tests"]:
         files = []
-        if t["screenshot"]:
-            src = escape(t["screenshot"])
+        for src in map(escape, filter(None, [t["screenshot"], *t["more_screenshots"]])):
             files.append(f'<p>{src}</p><a href="{src}"><img src="{src}" alt="screenshot"></a>')
         if t["trace"]:
             src = escape(t["trace"])
             files.append(f'<p><a href="{src}">{src}</a> (open with: playwright show-trace)</p>')
         rows = [
+            ("Requirement", escape(t["requirement"]) or "-"),
             ("Expected", lines(t["expected"])),
             ("Actual", lines(t["actual"])),
             ("Issue", f"<pre>{escape(t['issue'])}</pre>" if t["issue"] else "None"),
@@ -141,8 +145,9 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
         case.result = "fail"
         error = call.excinfo.exconly() if call.excinfo else str(rep.longrepr)
         case.issue = "\n".join(filter(None, [case.issue, f"[{rep.when}] {error}"]))
-        if not case.actual:
-            case.actual.append(error)
+        # A failed check() has already recorded what it saw; any other error has not.
+        if not (rep.when == "call" and case.check_failed):
+            case.actual.append(f"stopped: {error}")
     elif rep.skipped and case.result != "fail":
         case.result = "skip"
         case.issue = str(rep.longrepr[2] if isinstance(rep.longrepr, tuple) else rep.longrepr)

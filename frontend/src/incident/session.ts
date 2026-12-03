@@ -5,7 +5,7 @@ const KEY = 'incident-session-id';
 // Long enough for the old page to give up its lock during a reload.
 const LOCK_WAIT_MS = 1500;
 
-function newId(): string {
+export function newId(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

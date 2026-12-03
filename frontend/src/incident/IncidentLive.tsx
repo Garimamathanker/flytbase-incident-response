@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { endIncident, joinIncident, leaveIncident } from './api';
+import { endIncident, joinIncident, leaveIncident, type Outgoing } from './api';
+import { ChatPanel } from './ChatPanel';
 import { DroneTelemetry } from './DroneTelemetry';
+import { HistoryPanel } from './HistoryPanel';
 import { JoinForm } from './JoinForm';
+import { MarkerPanel } from './MarkerPanel';
+import { nameOf, uniqueNames } from './people';
 import { readParticipantId, saveParticipantId, useSessionId } from './session';
 import { useAction } from './useAction';
 import { useIncidentLive, type LiveStatus } from './useIncidentLive';
+import { useOutbox } from './useOutbox';
 
 const STATUS_TEXT: Record<LiveStatus, string> = {
   connecting: 'Connecting…',
@@ -14,8 +19,9 @@ const STATUS_TEXT: Record<LiveStatus, string> = {
 };
 
 export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBack: () => void }) {
-  const { snapshot, status, apply } = useIncidentLive(incidentId);
   const sessionId = useSessionId();
+  const { snapshot, events, status, apply, addEvent } = useIncidentLive(incidentId, sessionId);
+  const outbox = useOutbox(incidentId, sessionId, status === 'connected', addEvent);
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const { busy, error, run } = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -27,6 +33,13 @@ export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBac
   const joined = !!snapshot?.participants.some((p) => p.id === myId);
   const active = snapshot?.incident.status === 'active' && status !== 'not found';
 
+  const participants = snapshot?.participants ?? [];
+  const labels = uniqueNames(participants);
+  const personName = (id: string) => labels.get(id) ?? nameOf(id, events);
+  const cannotSend = status === 'not found' ? 'Incident not found.' : !active ? 'This incident has ended.' : !joined ? 'Join this incident to send.' : '';
+  const lastSeq = events[events.length - 1]?.seq ?? 0;
+  const send = (content: Outgoing) => outbox.add(content, lastSeq);
+
   const join = async (name: string) => {
     if (!sessionId) return;
     const result = await joinIncident(incidentId, sessionId, name);
@@ -35,7 +48,7 @@ export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBac
     apply(result.snapshot);
   };
   const leave = () => run(async () => apply(await leaveIncident(incidentId, sessionId!)));
-  const end = () => run(async () => apply(await endIncident(incidentId)));
+  const end = () => run(async () => apply(await endIncident(incidentId, sessionId)));
 
   return (
     <>
@@ -73,12 +86,26 @@ export function IncidentLive({ incidentId, onBack }: { incidentId: string; onBac
             <ul aria-labelledby="participants-heading">
               {snapshot.participants.map((p) => (
                 <li key={p.id}>
-                  <span>{p.name}</span>
+                  <span>{labels.get(p.id)}</span>
                   {p.id === myId && <span className="muted"> (you)</span>}
                 </li>
               ))}
             </ul>
           </section>
+          {/* The forms stay mounted while disconnected, not joined or ended, so drafts are kept. */}
+          <div className="incident-panels">
+            <ChatPanel
+              events={events}
+              participants={participants}
+              personName={personName}
+              myId={myId}
+              outbox={outbox}
+              onSend={send}
+              cannotSend={cannotSend}
+            />
+            <MarkerPanel events={events} outbox={outbox} onSend={send} cannotSend={cannotSend} />
+            <HistoryPanel events={events} personName={personName} />
+          </div>
           <section aria-labelledby="drones-heading">
             <h2 id="drones-heading">Drones</h2>
             {Object.keys(snapshot.drones).length === 0 && <p>No drone data.</p>}
