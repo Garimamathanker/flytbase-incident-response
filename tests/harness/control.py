@@ -105,6 +105,14 @@ class ControlClient:
         self._faults.clear()
         return out
 
+    def wait_simulator(self, timeout: float = 30) -> None:
+        """After sim-offline the simulator needs a few seconds to connect again."""
+        deadline = time.monotonic() + timeout
+        while self.health()["simulator"] != "connected":
+            if time.monotonic() > deadline:
+                raise ControlError(f"simulator not connected again after {timeout}s")
+            time.sleep(0.3)
+
     # --- cleanup ---
     def cleanup(self) -> None:
         """Undo this client's changes. Tries every step, then raises if any failed.
@@ -119,8 +127,11 @@ class ControlClient:
             except (requests.RequestException, ControlError) as e:
                 errors.append(str(e))
 
+        was_offline = any(kind == "sim-offline" for kind, _ in self._faults)
         for kind, device_id in list(self._faults):
             attempt(self.clear_fault, kind, device_id)
+        if was_offline:
+            attempt(self.wait_simulator)
         for drone_id in list(self._added):
             attempt(self.remove_drone, drone_id)
         if self._flew:

@@ -11,6 +11,7 @@ services:
       BUG_HISTORY_WRONG: ${BUG_HISTORY_WRONG:-false}
       BUG_DUPLICATE_ON_RECOVERY: ${BUG_DUPLICATE_ON_RECOVERY:-false}
       BUG_TELEMETRY_WRONG_DRONE: ${BUG_TELEMETRY_WRONG_DRONE:-false}
+      BUG_STALE_SHOWS_LIVE: ${BUG_STALE_SHOWS_LIVE:-false}
     volumes:
       - ./bugs/incident:/srv/bugs:ro
   frontend:

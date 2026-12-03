@@ -253,8 +253,8 @@ async def main():
     sent = "".join("".join(x.raw) for x in (*everyone, old_page, guest)) + json.dumps(list(union.values()))
     check("no session id was ever sent out", not any(x.session in sent for x in (*everyone, d, guest)))
     check("guest saw no direct message", all(e["data"].get("to") is None for e in guest.events) and len(guest.events) > 100)
-    check("socket without session id gets only snapshots, unchanged shape", old_page.raw and
-          all(set(json.loads(t)) == {"incident", "participants", "drones"} for t in old_page.raw), f"{len(old_page.raw)} messages")
+    check("socket without session id gets only snapshots, with the expected fields", old_page.raw and
+          all(set(json.loads(t)) == {"server_time", "incident", "participants", "drones"} for t in old_page.raw), f"{len(old_page.raw)} messages")
 
     print("--- odd input")
     check("unknown incident: 404", [(await call("GET", "/incidents/nope/" + p))[0] for p in ("events", "markers")] == [404, 404])

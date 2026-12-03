@@ -98,6 +98,14 @@ def telemetry_values(page: Page) -> dict[str, dict[str, dict[str, str]]]:
     return {drone: {attr: dict(rows) for attr, rows in attrs} for drone, attrs in raw}
 
 
+def freshness(page: Page) -> dict[str, str]:
+    """drone -> its freshness label."""
+    return dict(page.evaluate(
+        """() => [...document.querySelectorAll('[data-testid^="freshness-"]')].map(
+            e => [e.dataset.testid.replace('freshness-', ''), e.textContent])"""
+    ))
+
+
 # --- API ---
 def incident_id(page: Page) -> str:
     return parse_qs(urlparse(page.url).query)["id"][0]

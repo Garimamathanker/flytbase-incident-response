@@ -1,9 +1,11 @@
 """The normal incident service, plus the bugs whose environment flag is on."""
+import asyncio
 import os
 from dataclasses import replace
 
 from app.incidents import Incident
-from app.main import app, broadcaster, store  # noqa: F401  (uvicorn loads `app` from here)
+from app.main import app, broadcaster, store, telemetry  # noqa: F401  (uvicorn loads `app` from here)
+from app.telemetry import now_iso
 
 
 def on(flag: str) -> bool:
@@ -55,3 +57,25 @@ if on("BUG_TELEMETRY_WRONG_DRONE"):
         return out
 
     broadcaster._drones = drones
+
+
+if on("BUG_STALE_SHOWS_LIVE"):
+    real_run = telemetry.run
+
+    async def refresh():
+        """Every second, all stored values look as if they had just arrived."""
+        while True:
+            await asyncio.sleep(1)
+            for attributes in telemetry.latest.values():
+                for name, message in attributes.items():
+                    attributes[name] = {"received_at": now_iso(), "payload": message["payload"]}
+            telemetry.revision += 1
+
+    async def run():
+        task = asyncio.create_task(refresh())
+        try:
+            await real_run()
+        finally:
+            task.cancel()
+
+    telemetry.run = run
